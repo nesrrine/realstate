@@ -51,7 +51,7 @@ function Val({ v, dots = 34 }: { v: string; dots?: number }) {
 
 const TEXT = {
   fr: {
-    title: "Accord préliminaire d'achat",
+    title: "BON DE VISITE",
     visit: "Visite",
     identity: "Identité du signataire",
     dateLieu: "Date et lieu",
@@ -69,7 +69,7 @@ const TEXT = {
   },
 
   ar: {
-    title: "إتفاق مبدئي للشراء",
+    title: "وصل زيارة عقارية",
     visit: "زيارة",
     identity: "بيانات الممضي",
     dateLieu: "التاريخ والمكان",
