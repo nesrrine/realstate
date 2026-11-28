@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Download, Printer } from "lucide-react";
 
 // TODO: adaptez ce type / ces props à votre projet
-type Visit = { id: string | number; [key: string]: any };
+type Visit = { id: string | number } & Record<string, unknown>;
 
 export default function VisitPrint({ visit: v }: { visit: Visit }) {
   const [lang, setLang] = useState<"fr" | "ar">("fr");
@@ -25,14 +25,19 @@ export default function VisitPrint({ visit: v }: { visit: Visit }) {
       // import dynamique : html2pdf.js ne marche pas côté serveur (Next.js)
       const html2pdf = (await import("html2pdf.js")).default;
 
-      // typé en any : "pagebreak" existe dans html2pdf.js
-      // mais manque dans ses types TypeScript
-      const options: any = {
+      // Objet sans annotation de type : "pagebreak" existe dans html2pdf.js
+      // mais manque dans ses types, et une variable n'est pas soumise
+      // au contrôle des propriétés en trop. Pas de "any" -> ESLint OK.
+      const options = {
         margin: 0,
         filename: `visite-${v.id}-${lang}.pdf`,
-        image: { type: "jpeg", quality: 0.98 },
+        image: { type: "jpeg" as const, quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        jsPDF: {
+          unit: "mm" as const,
+          format: "a4",
+          orientation: "portrait" as const,
+        },
         pagebreak: { mode: ["css", "legacy"] },
       };
 
