@@ -265,25 +265,32 @@ export default function BonDeVisitePage() {
     setIsDownloading(true);
 
     try {
-      // Import dynamique : html2pdf.js ne fonctionne pas côté serveur
-      const html2pdf = (await import("html2pdf.js")).default;
+      // Imports dynamiques (ne fonctionnent pas côté serveur).
+      // html2canvas-pro remplace html2canvas : il supporte les couleurs
+      // modernes (oklch, lab...) utilisées par Tailwind v4.
+      const html2canvas = (await import("html2canvas-pro")).default;
+      const { jsPDF } = await import("jspdf");
 
-      // Variable sans annotation de type : "pagebreak" manque dans les types
-      // de la librairie, mais n'est pas refusé pour une variable (pas de any).
-      const options = {
-        margin: 0,
-        filename: `bon-de-visite-${visitReference}-${lang}.pdf`,
-        image: { type: "jpeg" as const, quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: {
-          unit: "mm" as const,
-          format: "a4",
-          orientation: "portrait" as const,
-        },
-        pagebreak: { mode: ["css", "legacy"] },
-      };
+      const canvas = await html2canvas(pdfSheetRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+      });
 
-      await html2pdf().from(pdfSheetRef.current).set(options).save();
+      const imgData = canvas.toDataURL("image/jpeg", 0.98);
+
+      const pdf = new jsPDF({
+        unit: "mm",
+        format: "a4",
+        orientation: "portrait",
+      });
+
+      // Largeur A4 = 210 mm ; hauteur calculée pour garder les proportions
+      const pdfWidth = 210;
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, Math.min(pdfHeight, 297));
+      pdf.save(`bon-de-visite-${visitReference}-${lang}.pdf`);
     } catch (err) {
       console.error("Erreur génération PDF :", err);
     } finally {
