@@ -367,6 +367,18 @@ export const propertiesService = {
     });
     return data;
   },
+
+  /** Retourne la liste légère des biens pour les sélecteurs (id + label). */
+  async getOptions(): Promise<Array<{ id: string; label: string }>> {
+    const { data } = await apiClient.get('/properties', {
+      params: { limit: 200 },
+    });
+    const list = Array.isArray(data) ? data : (data?.data ?? []);
+    return list.map((p: Property) => ({
+      id: p.id,
+      label: `${p.title}${p.reference ? ` (${p.reference})` : ''}`,
+    }));
+  },
 };
 
 

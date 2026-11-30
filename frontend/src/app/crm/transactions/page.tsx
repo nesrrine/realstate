@@ -10,6 +10,8 @@ import {
   type TransactionFilters,
 } from '@/services/transactions.service';
 import { agentsService } from '@/services/agents.service';
+import { propertiesService } from '@/services/properties.service';
+import { clientsService } from '@/services/clients.service';
 import { useAuth } from '@/providers/AuthProvider';
 import { useDebounce } from '@/hooks/use-debounce';
 import { getErrorMessage } from '@/lib/errors';
@@ -69,6 +71,20 @@ export default function TransactionsPage() {
     staleTime: 5 * 60_000,
   });
 
+  // Chargement des biens pour le filtre.
+  const { data: properties = [] } = useQuery({
+    queryKey: ['properties', 'options'],
+    queryFn: propertiesService.getOptions,
+    staleTime: 5 * 60_000,
+  });
+
+  // Chargement des clients pour le filtre.
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients', 'options'],
+    queryFn: clientsService.getOptions,
+    staleTime: 5 * 60_000,
+  });
+
   // Chargement des transactions.
   const {
     data: txData,
@@ -119,6 +135,8 @@ export default function TransactionsPage() {
           <TransactionsFiltersBar
             filters={filters}
             agents={agents}
+            properties={properties}
+            clients={clients}
             canManage={canManage}
             onChange={updateFilters}
             onReset={() =>

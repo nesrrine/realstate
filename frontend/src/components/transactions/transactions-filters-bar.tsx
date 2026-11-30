@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/select';
 import type { TransactionFilters, TransactionStatus, TransactionType } from '@/services/transactions.service';
 import type { AgentOption } from '@/services/agents.service';
+import type { Property } from '@/services/properties.service';
+import type { Client } from '@/services/clients.service';
 import {
   TRANSACTION_STATUS_LABELS,
   fullName,
@@ -20,9 +22,16 @@ import {
 
 const ALL = 'all';
 
+interface Option {
+  id: string | number;
+  label: string;
+}
+
 interface Props {
   filters: TransactionFilters;
   agents: AgentOption[];
+  properties: Option[];
+  clients: Option[];
   canManage?: boolean;
   onChange: (patch: Partial<TransactionFilters>) => void;
   onReset: () => void;
@@ -33,6 +42,8 @@ const statusOptions = Object.entries(TRANSACTION_STATUS_LABELS).map(([value, lab
 export function TransactionsFiltersBar({
   filters,
   agents,
+  properties,
+  clients,
   canManage = false,
   onChange,
   onReset,
@@ -40,6 +51,7 @@ export function TransactionsFiltersBar({
   const activeCount = [
     filters.search, filters.transactionType, filters.status,
     filters.fieldAgentId, filters.officeAgentId,
+    filters.propertyId, filters.clientId,
   ].filter((v) => v !== undefined && v !== '').length;
 
   return (
@@ -48,7 +60,7 @@ export function TransactionsFiltersBar({
         <div className="relative min-w-[240px] flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Rechercher une transaction..."
+            placeholder="Référence, bien, client, ville..."
             className="pl-9"
             value={filters.search ?? ''}
             onChange={(e) => onChange({ search: e.target.value || undefined })}
@@ -92,6 +104,44 @@ export function TransactionsFiltersBar({
             {statusOptions.map((o) => (
               <SelectItem key={o.value} value={o.value}>
                 {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={filters.propertyId ?? ALL}
+          onValueChange={(v) =>
+            onChange({ propertyId: v === ALL ? undefined : String(v) })
+          }
+        >
+          <SelectTrigger className="min-w-[170px]">
+            <SelectValue placeholder="Tous les biens" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Tous les biens</SelectItem>
+            {properties.map((p) => (
+              <SelectItem key={p.id} value={String(p.id)}>
+                {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={filters.clientId ?? ALL}
+          onValueChange={(v) =>
+            onChange({ clientId: v === ALL ? undefined : String(v) })
+          }
+        >
+          <SelectTrigger className="min-w-[170px]">
+            <SelectValue placeholder="Tous les clients" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Tous les clients</SelectItem>
+            {clients.map((c) => (
+              <SelectItem key={String(c.id)} value={String(c.id)}>
+                {c.label}
               </SelectItem>
             ))}
           </SelectContent>

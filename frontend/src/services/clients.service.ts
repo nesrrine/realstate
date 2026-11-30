@@ -269,4 +269,16 @@ export const clientsService = {
     const { data: result } = await apiClient.patch(`/clients/${clientId}/follow-up`, data);
     return fromApi(result);
   },
+
+  /** Retourne la liste légère des clients pour les sélecteurs (id + label). */
+  async getOptions(): Promise<Array<{ id: string | number; label: string }>> {
+    const { data } = await apiClient.get('/clients', {
+      params: { limit: 200 },
+    });
+    const list = Array.isArray(data) ? data : (data?.data ?? []);
+    return list.map((c: Client) => ({
+      id: c.id,
+      label: `${c.firstName} ${c.lastName}`,
+    }));
+  },
 };
