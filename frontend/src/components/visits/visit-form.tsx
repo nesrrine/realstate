@@ -61,6 +61,7 @@ import {
   MultiPropertySelect,
   type PropertyOption,
 } from "@/components/clients/multi-property-select";
+import { AgentSelect } from "@/components/transactions/agent-select";
 import { VisitNumberBadge } from "@/components/visits/visit-number-badge";
 
 // Valeur sentinelle: Radix Select interdit <SelectItem value="" />
@@ -705,6 +706,14 @@ export function VisitForm({ mode, visit, prefill }: Props) {
       status: c.status ?? null,
     }));
 
+  // Agents pour le sélecteur riche (agent terrain)
+  const agentOptions = agents.map((agent: AgentOption) => ({
+    id: String(agent.id),
+    firstName: agent.user.firstName,
+    lastName: agent.user.lastName,
+    email: agent.user.email ?? null,
+  }));
+
   return (
     <form
       onSubmit={(e) => {
@@ -941,26 +950,13 @@ export function VisitForm({ mode, visit, prefill }: Props) {
                 <Label htmlFor="fieldAgentId">
                   Agent terrain <span className="text-destructive">*</span>
                 </Label>
-                <Controller
-                  control={control}
-                  name="fieldAgentId"
-                  render={({ field }) => (
-                    <Select
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Sélectionner l'agent terrain" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {agents.map((agent: AgentOption) => (
-                          <SelectItem key={agent.id} value={String(agent.id)}>
-                            {agent.user.firstName} {agent.user.lastName}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                <AgentSelect
+                  options={agentOptions}
+                  value={watch("fieldAgentId") || ""}
+                  onChange={(id) =>
+                    setValue("fieldAgentId", id, { shouldValidate: true })
+                  }
+                  placeholder="Sélectionner l'agent terrain…"
                 />
                 {errors.fieldAgentId && (
                   <p className="text-xs text-destructive">
