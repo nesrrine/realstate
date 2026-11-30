@@ -13,12 +13,6 @@ import {
   type CreateTransactionStepDto,
 } from "@/services/transaction-steps.service";
 import { Button } from "@/components/ui/button";
-import {
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
@@ -67,7 +61,6 @@ export function TransactionStepFormDialog({
 
   const {
     register,
-    control,
     handleSubmit,
     watch,
     setValue,
@@ -75,7 +68,7 @@ export function TransactionStepFormDialog({
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      stepType: (stepType ?? "ADVANCE") as any,
+      stepType: (stepType ?? "ADVANCE") as FormValues["stepType"],
       status: "PENDING",
       paymentMethod: "CASH",
     },
@@ -99,9 +92,9 @@ export function TransactionStepFormDialog({
       onSuccess?.();
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(
-        err?.response?.data?.message ?? "Erreur lors de la création",
+        err instanceof Error ? err.message : "Erreur lors de la création",
       );
     },
   });
@@ -127,10 +120,10 @@ export function TransactionStepFormDialog({
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <Label>Type d'étape</Label>
+              <Label>Type d&apos;étape</Label>
               <Select
-                value={(selectedStepType ?? "ADVANCE") as any}
-                onValueChange={(val) => setValue("stepType", val as any)}
+                value={selectedStepType ?? "ADVANCE"}
+                onValueChange={(val) => setValue("stepType", val as FormValues["stepType"])}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Choisir l'étape" />
@@ -153,8 +146,8 @@ export function TransactionStepFormDialog({
             <div className="space-y-2">
               <Label>Statut</Label>
               <Select
-                value={(watch("status") ?? "PENDING") as any}
-                onValueChange={(val) => setValue("status", val as any)}
+                value={watch("status") ?? "PENDING"}
+                onValueChange={(val) => setValue("status", val as FormValues["status"])}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Statut" />
@@ -191,8 +184,10 @@ export function TransactionStepFormDialog({
             <div className="space-y-2 md:col-span-2">
               <Label>Mode de paiement</Label>
               <Select
-                value={(watch("paymentMethod") ?? "CASH") as any}
-                onValueChange={(val) => setValue("paymentMethod", val as any)}
+                value={watch("paymentMethod") ?? "CASH"}
+                onValueChange={(val) =>
+                  setValue("paymentMethod", val as FormValues["paymentMethod"])
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Mode de paiement" />
@@ -245,7 +240,7 @@ export function TransactionStepFormDialog({
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Créer l'étape
+                  Créer l&apos;étape
                 </>
               )}
             </Button>

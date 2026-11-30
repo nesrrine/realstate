@@ -1,13 +1,10 @@
 "use client";
 
-import { ChevronRight, Clock, Circle, FileText, CheckCircle2, DollarSign, Calendar, Loader2 } from "lucide-react";
+import { Clock, Circle, FileText, CheckCircle2, DollarSign, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { transactionStepsService } from "@/services/transaction-steps.service";
-import { transactionPaymentsService } from "@/services/transaction-payments.service";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 const STEP_LABELS: Record<string, string> = {
   ADVANCE: "Avance / Acompte",
@@ -15,7 +12,7 @@ const STEP_LABELS: Record<string, string> = {
   FINAL_SALE: "Vente définitive / Acte final",
 };
 
-const STEP_ICONS: Record<string, any> = {
+const STEP_ICONS: Record<string, React.ElementType> = {
   ADVANCE: DollarSign,
   PROMISE: FileText,
   FINAL_SALE: CheckCircle2,
@@ -34,16 +31,7 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Annulée",
 };
 
-const STATUS_VARIANT: Record<string, string> = {
-  PENDING: "secondary",
-  IN_PROGRESS: "warning",
-  COMPLETED: "success",
-  CANCELLED: "destructive",
-};
-
 export function TransactionTimeline({ transactionId }: { transactionId: string }) {
-  const queryClient = useQueryClient();
-
   const {
     data: steps,
     isLoading,

@@ -13,7 +13,6 @@ import {
   type CreateTransactionPaymentDto,
 } from "@/services/transaction-payments.service";
 import { Button } from "@/components/ui/button";
-import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
@@ -90,9 +89,9 @@ export function TransactionPaymentFormDialog({
       onSuccess?.();
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: unknown) => {
       toast.error(
-        err?.response?.data?.message ?? "Erreur lors de la création",
+        err instanceof Error ? err.message : "Erreur lors de la création",
       );
     },
   });
@@ -164,8 +163,10 @@ export function TransactionPaymentFormDialog({
             <div className="space-y-2">
               <Label>Mode de paiement</Label>
               <Select
-                value={(watch("paymentMethod") ?? "CASH") as any}
-                onValueChange={(val) => setValue("paymentMethod", val as any)}
+                value={watch("paymentMethod") ?? "CASH"}
+                onValueChange={(val) =>
+                  setValue("paymentMethod", val as FormValues["paymentMethod"])
+                }
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Mode de paiement" />
@@ -184,8 +185,8 @@ export function TransactionPaymentFormDialog({
             <div className="space-y-2 md:col-span-2">
               <Label>Statut</Label>
               <Select
-                value={(watch("status") ?? "PENDING") as any}
-                onValueChange={(val) => setValue("status", val as any)}
+                value={watch("status") ?? "PENDING"}
+                onValueChange={(val) => setValue("status", val as FormValues["status"])}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Statut" />

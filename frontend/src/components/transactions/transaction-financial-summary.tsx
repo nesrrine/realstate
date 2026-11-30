@@ -61,11 +61,6 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
   const remaining = Math.max(0, totalAmount - totalPaid);
   const percent = totalAmount > 0 ? Math.min(100, (totalPaid / totalAmount) * 100) : 0;
 
-  // Montants par étape
-  const advancePaid = payments?.data.filter(
-    (p) => p.status === "VALIDATED",
-  ).reduce((s, p) => s + Number(p.amount), 0);
-
   return (
     <Card>
       <CardHeader>

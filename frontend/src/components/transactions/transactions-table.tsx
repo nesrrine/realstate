@@ -30,8 +30,6 @@ import {
   type TransactionStatus,
   type TransactionType,
 } from '@/services/transactions.service';
-import { transactionStepsService } from '@/services/transaction-steps.service';
-import { transactionPaymentsService } from '@/services/transaction-payments.service';
 
 import {
   TRANSACTION_LABELS,

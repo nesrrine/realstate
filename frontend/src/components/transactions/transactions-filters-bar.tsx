@@ -12,8 +12,6 @@ import {
 } from '@/components/ui/select';
 import type { TransactionFilters, TransactionStatus, TransactionType } from '@/services/transactions.service';
 import type { AgentOption } from '@/services/agents.service';
-import type { Property } from '@/services/properties.service';
-import type { Client } from '@/services/clients.service';
 import {
   TRANSACTION_STATUS_LABELS,
   fullName,

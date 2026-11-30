@@ -8,7 +8,6 @@ import {
   ArrowLeft,
   FileText,
   DollarSign,
-  Plus,
   RefreshCw,
   Upload,
   Download,
@@ -100,8 +99,10 @@ export default function TransactionDetailPage() {
       setDocStepId('');
       setDocFile(null);
     },
-    onError: (err: any) => {
-      toast.error(err?.response?.data?.message ?? 'Erreur lors de l\'upload');
+    onError: (err: unknown) => {
+      toast.error(
+        err instanceof Error ? err.message : "Erreur lors de l'upload",
+      );
     },
   });
 
@@ -118,7 +119,6 @@ export default function TransactionDetailPage() {
 
   const {
     data: stepsData,
-    isLoading: stepsLoading,
   } = useQuery({
     queryKey: ["transaction-steps", id],
     queryFn: () =>
@@ -328,7 +328,7 @@ export default function TransactionDetailPage() {
               Étapes de la transaction
             </CardTitle>
             <CardDescription>
-              Suivez l'avancement : avance → promesse → vente définitive.
+              Suivez l&apos;avancement : avance → promesse → vente définitive.
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
