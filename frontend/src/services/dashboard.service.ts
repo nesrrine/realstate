@@ -58,6 +58,7 @@ export interface DashboardSalesStats {
     sales: number;
     rentals: number;
     revenue: number;
+    commission: number;
   }>;
   salesPerMonth: Array<{ month: string; count: number; revenue: number }>;
   rentalsPerMonth: Array<{ month: string; count: number; revenue: number }>;

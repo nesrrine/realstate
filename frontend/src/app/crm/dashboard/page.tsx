@@ -241,7 +241,7 @@ export default function DashboardPage() {
   const maxType = Math.max(1, ...types.map((i) => i.count));
 
   const agents = s.agentPerformance ?? [];
-  const maxAgentRevenue = Math.max(1, ...agents.map((a) => a.revenue));
+  const maxAgentCommission = Math.max(1, ...agents.map((a) => a.commissions));
 
   return (
     <div className="space-y-8">
@@ -260,8 +260,8 @@ export default function DashboardPage() {
           <CardContent className="flex h-full flex-col justify-between gap-6 p-6">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-primary-foreground/70">Chiffre d&apos;affaires</p>
-                <p className="mt-1 text-4xl font-bold tracking-tight">{formatDt(s.revenue)} DT</p>
+                <p className="text-sm text-primary-foreground/70">Commissions</p>
+                <p className="mt-1 text-4xl font-bold tracking-tight">{formatDt(s.commissions)} DT</p>
               </div>
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary-foreground/15">
                 <Banknote className="h-5 w-5" />
@@ -354,7 +354,7 @@ export default function DashboardPage() {
                     <div
                       key={row.month}
                       className="group flex h-full flex-1 flex-col items-center justify-end gap-2"
-                      title={`${row.month} — ${row.sales} vente(s), ${row.rentals} location(s), ${formatDt(row.revenue)} DT`}
+                      title={`${row.month} — ${row.sales} vente(s), ${row.rentals} location(s), ${formatDt(row.commission)} DT de commission`}
                     >
                       <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
                         {total > 0 ? total : ''}
@@ -388,9 +388,9 @@ export default function DashboardPage() {
                   <p className="text-lg font-bold tabular-nums">{months.reduce((a, m) => a + m.rentals, 0)}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">CA sur la période</p>
+                  <p className="text-xs text-muted-foreground">Commissions sur la période</p>
                   <p className="text-lg font-bold tabular-nums">
-                    {formatDt(months.reduce((a, m) => a + m.revenue, 0))} DT
+                    {formatDt(months.reduce((a, m) => a + m.commission, 0))} DT
                   </p>
                 </div>
               </div>
@@ -465,7 +465,7 @@ export default function DashboardPage() {
         <Card className="rounded-2xl border shadow-sm">
           <CardHeader>
             <CardTitle>Performance des agents</CardTitle>
-            <CardDescription>Top agents (CA)</CardDescription>
+            <CardDescription>Top agents (commissions)</CardDescription>
           </CardHeader>
           <CardContent>
             {!agents.length ? (
@@ -488,18 +488,18 @@ export default function DashboardPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="truncate font-medium">{a.name}</p>
-                          <p className="shrink-0 font-bold tabular-nums">{formatDt(a.revenue)} DT</p>
+                          <p className="shrink-0 font-bold tabular-nums">{formatDt(a.commissions)} DT</p>
                         </div>
                         <p className="text-xs text-muted-foreground">
                           {a.sales} vente{a.sales > 1 ? 's' : ''} · {a.properties?.total ?? 0} biens (
-                          {a.properties?.available ?? 0} dispo) · Comm. {formatDt(a.commissions)} DT
+                          {a.properties?.available ?? 0} dispo) · CA {formatDt(a.revenue)} DT
                         </p>
                       </div>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
                         className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${Math.max(3, (a.revenue / maxAgentRevenue) * 100)}%` }}
+                        style={{ width: `${Math.max(3, (a.commissions / maxAgentCommission) * 100)}%` }}
                       />
                     </div>
                   </li>

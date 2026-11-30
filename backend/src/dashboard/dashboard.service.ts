@@ -222,14 +222,16 @@ export class DashboardService {
     const [salesByMonth, propertiesByType, transactionsByPropertyType, priceDistribution] =
       await Promise.all([
         this.prisma.$queryRaw<
-          Array<{ month: string; sales: bigint; rentals: bigint; revenue: number }>
+          Array<{ month: string; sales: bigint; rentals: bigint; revenue: number; commission: number }>
         >`
           SELECT
             TO_CHAR(t."createdAt", 'YYYY-MM') AS month,
             COUNT(*) FILTER (WHERE t.type = 'SALE')::bigint AS sales,
             COUNT(*) FILTER (WHERE t.type = 'RENTAL')::bigint AS rentals,
-            COALESCE(SUM(t.amount), 0)::numeric AS revenue
+            COALESCE(SUM(t.amount), 0)::numeric AS revenue,
+            COALESCE(SUM(c.amount), 0)::numeric AS commission
           FROM transactions t
+          LEFT JOIN commissions c ON c."transactionId" = t.id
           WHERE t.status <> 'CANCELLED'
             AND t."createdAt" >= NOW() - INTERVAL '12 months'
             ${agentSql}
@@ -288,21 +290,22 @@ export class DashboardService {
         sales: Number(row.sales),
         rentals: Number(row.rentals),
         revenue: Number(row.revenue || 0),
+        commission: Number(row.commission || 0),
       }));
 
     const byMonth = mapMonth(salesByMonth);
 
     return {
       salesByMonth: byMonth,
-      salesPerMonth: byMonth.map(({ month, sales, revenue }) => ({
+      salesPerMonth: byMonth.map(({ month, sales, commission }) => ({
         month,
         count: sales,
-        revenue,
+        revenue: commission,
       })),
-      rentalsPerMonth: byMonth.map(({ month, rentals, revenue }) => ({
+      rentalsPerMonth: byMonth.map(({ month, rentals, commission }) => ({
         month,
         count: rentals,
-        revenue,
+        revenue: commission,
       })),
       propertiesByType: propertiesByType.map((row) => ({
         type: row.type,
