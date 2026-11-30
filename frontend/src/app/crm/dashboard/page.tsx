@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   Banknote,
@@ -198,6 +198,8 @@ function DashboardSkeleton() {
 // ── Page ─────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  const [period, setPeriod] = useState<3 | 6 | 12>(12);
+
   const { data: summary, isLoading: loadingSummary } = useQuery({
     queryKey: queryKeys.dashboard.summary(),
     queryFn: () => dashboardService.getSummary(),
@@ -230,8 +232,8 @@ export default function DashboardPage() {
     s.commissionBreakdown.agency + s.commissionBreakdown.fieldAgent + s.commissionBreakdown.officeAgent;
   const pctOf = (v: number) => (commissionTotal > 0 ? (v / commissionTotal) * 100 : 0);
 
-  // Graphique ventes / locations (12 derniers mois)
-  const months = (sales?.salesByMonth ?? []).slice(-12);
+  // Graphique ventes / locations (période sélectionnée)
+  const months = (sales?.salesByMonth ?? []).slice(-period);
   const maxMonth = Math.max(1, ...months.map((m) => m.sales + m.rentals));
 
   const sources = leads?.leadsBySource ?? [];
@@ -330,7 +332,7 @@ export default function DashboardPage() {
         <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
           <div className="space-y-1">
             <CardTitle>Ventes &amp; locations par mois</CardTitle>
-            <CardDescription>12 derniers mois</CardDescription>
+            <CardDescription>{period} derniers mois</CardDescription>
           </div>
           <div className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -339,6 +341,16 @@ export default function DashboardPage() {
             <span className="inline-flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm bg-primary/35" /> Locations
             </span>
+            <select
+              value={period}
+              onChange={(e) => setPeriod(Number(e.target.value) as 3 | 6 | 12)}
+              className="rounded-lg border bg-background px-2 py-1 text-xs text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              aria-label="Période du graphique"
+            >
+              <option value={3}>3 mois</option>
+              <option value={6}>6 mois</option>
+              <option value={12}>12 mois</option>
+            </select>
           </div>
         </CardHeader>
         <CardContent>
