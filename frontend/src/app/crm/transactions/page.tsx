@@ -44,7 +44,7 @@ export default function TransactionsPage() {
   const canManage =
     user?.role === 'ADMIN' || user?.role === 'MANAGER';
 
-  const canDelete = user?.role === 'ADMIN';
+  const canDelete = user?.role === 'ADMIN' || user?.role === 'MANAGER';
 
   const [filters, setFilters] =
     usePersistentState<TransactionFilters>('transactions', {
