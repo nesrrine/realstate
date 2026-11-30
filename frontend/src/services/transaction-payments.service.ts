@@ -73,9 +73,11 @@ export const transactionPaymentsService = {
   async getAll(
     filters?: TransactionPaymentFilter,
   ): Promise<PaginatedTransactionPayments> {
-    const { data } = await apiClient.get("/transactions/payments", {
-      params: filters,
-    });
+    const { transactionId, ...rest } = filters ?? {};
+    const { data } = await apiClient.get(
+      `/transactions/${transactionId ?? ""}/payments`,
+      { params: rest },
+    );
     return data;
   },
 
@@ -85,9 +87,13 @@ export const transactionPaymentsService = {
   },
 
   async create(
+    transactionId: string,
     payload: CreateTransactionPaymentDto,
   ): Promise<TransactionPayment> {
-    const { data } = await apiClient.post("/transactions/payments", payload);
+    const { data } = await apiClient.post(
+      `/transactions/${transactionId}/payments`,
+      payload,
+    );
     return data;
   },
 

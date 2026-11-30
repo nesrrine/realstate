@@ -74,7 +74,7 @@ export function TransactionPaymentFormDialog({
 
   const mutation = useMutation({
     mutationFn: (values: FormValues) =>
-      transactionPaymentsService.create(values as CreateTransactionPaymentDto),
+      transactionPaymentsService.create(transactionId, values as CreateTransactionPaymentDto),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["transaction-payments", transactionId],

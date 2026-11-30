@@ -75,9 +75,11 @@ export const transactionStepsService = {
   async getAll(
     filters?: TransactionStepFilter,
   ): Promise<PaginatedTransactionSteps> {
-    const { data } = await apiClient.get("/transactions/steps", {
-      params: filters,
-    });
+    const { transactionId, ...rest } = filters ?? {};
+    const { data } = await apiClient.get(
+      `/transactions/${transactionId ?? ""}/steps`,
+      { params: rest },
+    );
     return data;
   },
 
@@ -89,7 +91,10 @@ export const transactionStepsService = {
   async create(
     payload: CreateTransactionStepDto,
   ): Promise<TransactionStep> {
-    const { data } = await apiClient.post("/transactions/steps", payload);
+    const { data } = await apiClient.post(
+      `/transactions/${payload.transactionId}/steps`,
+      payload,
+    );
     return data;
   },
 
