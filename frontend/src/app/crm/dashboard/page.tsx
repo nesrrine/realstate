@@ -243,7 +243,7 @@ export default function DashboardPage() {
   const maxType = Math.max(1, ...types.map((i) => i.count));
 
   const agents = s.agentPerformance ?? [];
-  const maxAgentCommission = Math.max(1, ...agents.map((a) => a.commissions));
+  const maxAgentSales = Math.max(1, ...agents.map((a) => a.sales));
 
   return (
     <div className="space-y-8">
@@ -477,7 +477,7 @@ export default function DashboardPage() {
         <Card className="rounded-2xl border shadow-sm">
           <CardHeader>
             <CardTitle>Performance des agents</CardTitle>
-            <CardDescription>Top agents (commissions)</CardDescription>
+            <CardDescription>Top agents (nombre de ventes)</CardDescription>
           </CardHeader>
           <CardContent>
             {!agents.length ? (
@@ -500,18 +500,20 @@ export default function DashboardPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="truncate font-medium">{a.name}</p>
-                          <p className="shrink-0 font-bold tabular-nums">{formatDt(a.commissions)} DT</p>
+                          <p className="shrink-0 font-bold tabular-nums">
+                            {a.sales} vente{a.sales > 1 ? 's' : ''}
+                          </p>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {a.sales} vente{a.sales > 1 ? 's' : ''} · {a.properties?.total ?? 0} biens (
-                          {a.properties?.available ?? 0} dispo) · CA {formatDt(a.revenue)} DT
+                          {a.properties?.total ?? 0} biens ({a.properties?.available ?? 0} dispo) · Comm.{' '}
+                          {formatDt(a.commissions)} DT
                         </p>
                       </div>
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
                         className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${Math.max(3, (a.commissions / maxAgentCommission) * 100)}%` }}
+                        style={{ width: `${Math.max(3, (a.sales / maxAgentSales) * 100)}%` }}
                       />
                     </div>
                   </li>

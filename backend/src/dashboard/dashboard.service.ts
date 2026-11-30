@@ -441,16 +441,16 @@ export class DashboardService {
     }
 
     const dateStart = dateRange?.gte
-      ? Prisma.sql`AND t."createdAt" >= ${dateRange.gte}`
+      ? Prisma.sql`AND x."createdAt" >= ${dateRange.gte}`
       : Prisma.empty;
     const dateEnd = dateRange?.lte
-      ? Prisma.sql`AND t."createdAt" <= ${dateRange.lte}`
+      ? Prisma.sql`AND x."createdAt" <= ${dateRange.lte}`
       : Prisma.empty;
     const visitDateStart = dateRange?.gte
-      ? Prisma.sql`AND v."scheduledAt" >= ${dateRange.gte}`
+      ? Prisma.sql`AND vv."scheduledAt" >= ${dateRange.gte}`
       : Prisma.empty;
     const visitDateEnd = dateRange?.lte
-      ? Prisma.sql`AND v."scheduledAt" <= ${dateRange.lte}`
+      ? Prisma.sql`AND vv."scheduledAt" <= ${dateRange.lte}`
       : Prisma.empty;
     const agentFilter = agentId ? Prisma.sql`AND a.id = ${agentId}` : Prisma.empty;
     const limitSql =
@@ -478,32 +478,86 @@ export class DashboardService {
         a.id AS agent_id,
         u."firstName",
         u."lastName",
-        COUNT(t.id) FILTER (WHERE t.type = 'SALE' AND t.status <> 'CANCELLED')::bigint AS sales,
-        COUNT(t.id) FILTER (WHERE t.type = 'RENTAL' AND t.status <> 'CANCELLED')::bigint AS rentals,
-        COUNT(t.id) FILTER (WHERE t.status <> 'CANCELLED')::bigint AS total_transactions,
-        COALESCE(SUM(t.amount) FILTER (WHERE t.status <> 'CANCELLED'), 0)::numeric AS total_revenue,
-        COALESCE(SUM(c.amount), 0)::numeric AS total_commissions,
-        COUNT(DISTINCT cl.id) FILTER (WHERE cl."isActive" = true)::bigint AS active_clients,
-        COUNT(DISTINCT l.id) FILTER (WHERE l.status NOT IN ('WON', 'LOST'))::bigint AS active_leads,
-        COUNT(DISTINCT v.id)::bigint AS total_visits,
-        COUNT(DISTINCT v.id) FILTER (WHERE v.status = 'COMPLETED')::bigint AS completed_visits,
-        COUNT(DISTINCT p.id)::bigint AS total_properties,
-        COUNT(DISTINCT p.id) FILTER (WHERE p.status IN ('AVAILABLE', 'RESERVED'))::bigint AS available_properties
+        COALESCE(tx.sales, 0)::bigint AS sales,
+        COALESCE(tx.rentals, 0)::bigint AS rentals,
+        COALESCE(tx.total_transactions, 0)::bigint AS total_transactions,
+        COALESCE(tx.total_revenue, 0)::numeric AS total_revenue,
+        COALESCE(cm.total_commissions, 0)::numeric AS total_commissions,
+        COALESCE(cl.active_clients, 0)::bigint AS active_clients,
+        COALESCE(ld.active_leads, 0)::bigint AS active_leads,
+        COALESCE(vs.total_visits, 0)::bigint AS total_visits,
+        COALESCE(vs.completed_visits, 0)::bigint AS completed_visits,
+        COALESCE(pr.total_properties, 0)::bigint AS total_properties,
+        COALESCE(pr.available_properties, 0)::bigint AS available_properties
       FROM agents a
       INNER JOIN users u ON a."userId" = u.id
-      LEFT JOIN transactions t ON (t."fieldAgentId" = a.id OR t."officeAgentId" = a.id)
-        ${dateStart}
-        ${dateEnd}
-      LEFT JOIN commissions c ON c."transactionId" = t.id
-      LEFT JOIN clients cl ON cl."agentId" = a.id
-      LEFT JOIN leads l ON l."agentId" = a.id
-      LEFT JOIN visits v ON (v."fieldAgentId" = a.id OR v."officeAgentId" = a.id)
-        ${visitDateStart}
-        ${visitDateEnd}
-      LEFT JOIN properties p ON p."agentId" = a.id
+      LEFT JOIN (
+        SELECT x.aid,
+          COUNT(*) FILTER (WHERE x.type = 'SALE')::bigint AS sales,
+          COUNT(*) FILTER (WHERE x.type = 'RENTAL')::bigint AS rentals,
+          COUNT(*)::bigint AS total_transactions,
+          COALESCE(SUM(x.amount), 0)::numeric AS total_revenue
+        FROM (
+          SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."fieldAgentId" AS aid
+          FROM transactions t WHERE t."fieldAgentId" IS NOT NULL
+          UNION ALL
+          SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."officeAgentId" AS aid
+          FROM transactions t WHERE t."officeAgentId" IS NOT NULL
+        ) x
+        WHERE x.status <> 'CANCELLED'
+          ${dateStart}
+          ${dateEnd}
+        GROUP BY x.aid
+      ) tx ON tx.aid = a.id
+      LEFT JOIN (
+        SELECT x.aid, COALESCE(SUM(c.amount), 0)::numeric AS total_commissions
+        FROM (
+          SELECT t.id, t."fieldAgentId" AS aid, t."createdAt"
+          FROM transactions t WHERE t."fieldAgentId" IS NOT NULL
+          UNION ALL
+          SELECT t.id, t."officeAgentId" AS aid, t."createdAt"
+          FROM transactions t WHERE t."officeAgentId" IS NOT NULL
+        ) x
+        INNER JOIN commissions c ON c."transactionId" = x.id
+        WHERE x."createdAt" IS NOT NULL
+          ${dateStart}
+          ${dateEnd}
+        GROUP BY x.aid
+      ) cm ON cm.aid = a.id
+      LEFT JOIN (
+        SELECT "agentId" AS aid,
+          COUNT(*) FILTER (WHERE "isActive" = true)::bigint AS active_clients
+        FROM clients GROUP BY "agentId"
+      ) cl ON cl.aid = a.id
+      LEFT JOIN (
+        SELECT "agentId" AS aid,
+          COUNT(*) FILTER (WHERE status NOT IN ('WON', 'LOST'))::bigint AS active_leads
+        FROM leads GROUP BY "agentId"
+      ) ld ON ld.aid = a.id
+      LEFT JOIN (
+        SELECT aid,
+          COUNT(*)::bigint AS total_visits,
+          COUNT(*) FILTER (WHERE status = 'COMPLETED')::bigint AS completed_visits
+        FROM (
+          SELECT v.id, v.status, v."fieldAgentId" AS aid, v."scheduledAt"
+          FROM visits v WHERE v."fieldAgentId" IS NOT NULL
+          UNION ALL
+          SELECT v.id, v.status, v."officeAgentId" AS aid, v."scheduledAt"
+          FROM visits v WHERE v."officeAgentId" IS NOT NULL
+        ) vv
+        WHERE 1 = 1
+          ${visitDateStart}
+          ${visitDateEnd}
+        GROUP BY aid
+      ) vs ON vs.aid = a.id
+      LEFT JOIN (
+        SELECT "agentId" AS aid,
+          COUNT(*)::bigint AS total_properties,
+          COUNT(*) FILTER (WHERE status IN ('AVAILABLE', 'RESERVED'))::bigint AS available_properties
+        FROM properties GROUP BY "agentId"
+      ) pr ON pr.aid = a.id
       WHERE u."isActive" = true
         ${agentFilter}
-      GROUP BY a.id, u."firstName", u."lastName"
       ORDER BY total_revenue DESC, total_transactions DESC
       ${limitSql}
     `;
