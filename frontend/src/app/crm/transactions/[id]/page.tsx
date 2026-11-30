@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   FileText,
   DollarSign,
+  Plus,
   RefreshCw,
   Upload,
   Download,
@@ -332,6 +333,14 @@ export default function TransactionDetailPage() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="sm" onClick={() => setStepDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Ajouter une étape
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={steps.length === 0} onClick={() => setPaymentDialogOpen(true)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Ajouter un paiement
+            </Button>
             <TransactionStepFormDialog
               transactionId={id}
               open={stepDialogOpen}

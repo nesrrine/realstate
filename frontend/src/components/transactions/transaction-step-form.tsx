@@ -7,7 +7,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Plus, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import {
   transactionStepsService,
   type CreateTransactionStepDto,
@@ -19,7 +19,6 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@
 import {
   Dialog,
   DialogContent,
-  DialogTrigger,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -101,12 +100,6 @@ export function TransactionStepFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm">
-          <Plus className="mr-2 h-4 w-4" />
-          Ajouter une étape
-        </Button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Nouvelle étape de transaction</DialogTitle>

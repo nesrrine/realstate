@@ -7,7 +7,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Plus, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import {
   transactionPaymentsService,
   type CreateTransactionPaymentDto,
@@ -19,7 +19,6 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@
 import {
   Dialog,
   DialogContent,
-  DialogTrigger,
   DialogHeader,
   DialogTitle,
   DialogDescription,
@@ -98,12 +97,6 @@ export function TransactionPaymentFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" disabled={steps.length === 0}>
-          <Plus className="mr-2 h-4 w-4" />
-          Ajouter un paiement
-        </Button>
-      </DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Nouveau paiement</DialogTitle>
