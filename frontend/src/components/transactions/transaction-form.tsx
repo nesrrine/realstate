@@ -92,6 +92,9 @@ export function TransactionForm({
   const propertyId = watch('propertyId');
   const amount = watch('amount');
 
+  const [propertySearch, setPropertySearch] = useState('');
+  const [clientSearch, setClientSearch] = useState('');
+
   const { data: properties = [] } = useQuery({
     queryKey: ['properties', 'options'],
     queryFn: async () => {
@@ -107,6 +110,14 @@ export function TransactionForm({
       return result.data;
     },
   });
+
+  const filteredProperties = properties.filter((p) =>
+    `${p.title} ${p.city} ${p.reference ?? ''}`.toLowerCase().includes(propertySearch.toLowerCase()),
+  );
+
+  const filteredClients = clients.filter((c: Client) =>
+    `${c.firstName} ${c.lastName} ${c.email ?? ''} ${c.phone ?? ''}`.toLowerCase().includes(clientSearch.toLowerCase()),
+  );
 
   const { data: agents = [] } = useQuery({
     queryKey: ['agents', 'options'],
@@ -210,6 +221,15 @@ export function TransactionForm({
           <div className="space-y-2 md:col-span-2">
             <Label>Bien *</Label>
 
+            <div className="space-y-1">
+              <Input
+                placeholder="Rechercher un bien…"
+                value={propertySearch}
+                onChange={(e) => setPropertySearch(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+
             <Controller
               control={control}
               name="propertyId"
@@ -223,11 +243,17 @@ export function TransactionForm({
                   </SelectTrigger>
 
                   <SelectContent>
-                    {properties.map((property) => (
-                      <SelectItem key={property.id} value={property.id}>
-                        {property.title} — {property.city}
+                    {filteredProperties.length === 0 ? (
+                      <SelectItem disabled value="none" className="text-muted-foreground">
+                        Aucun bien trouvé
                       </SelectItem>
-                    ))}
+                    ) : (
+                      filteredProperties.map((property) => (
+                        <SelectItem key={property.id} value={property.id}>
+                          {property.title} — {property.city}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               )}
@@ -243,6 +269,15 @@ export function TransactionForm({
           <div className="space-y-2">
             <Label>Client *</Label>
 
+            <div className="space-y-1">
+              <Input
+                placeholder="Rechercher un client…"
+                value={clientSearch}
+                onChange={(e) => setClientSearch(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+
             <Controller
               control={control}
               name="clientId"
@@ -256,14 +291,20 @@ export function TransactionForm({
                   </SelectTrigger>
 
                   <SelectContent>
-                    {clients.map((client: Client) => (
-                      <SelectItem
-                        key={client.id}
-                        value={String(client.id)}
-                      >
-                        {client.firstName} {client.lastName}
+                    {filteredClients.length === 0 ? (
+                      <SelectItem disabled value="none" className="text-muted-foreground">
+                        Aucun client trouvé
                       </SelectItem>
-                    ))}
+                    ) : (
+                      filteredClients.map((client: Client) => (
+                        <SelectItem
+                          key={client.id}
+                          value={String(client.id)}
+                        >
+                          {client.firstName} {client.lastName}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
               )}
