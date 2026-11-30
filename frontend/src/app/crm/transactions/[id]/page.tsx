@@ -377,19 +377,6 @@ export default function TransactionDetailPage() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <TransactionStepFormDialog
-              transactionId={id}
-              open={stepDialogOpen}
-              onClose={() => setStepDialogOpen(false)}
-              onSuccess={() => setStepDialogOpen(false)}
-            />
-            <TransactionPaymentFormDialog
-              transactionId={id}
-              steps={steps}
-              open={paymentDialogOpen}
-              onClose={() => setPaymentDialogOpen(false)}
-              onSuccess={() => setPaymentDialogOpen(false)}
-            />
             <Button
               type="button"
               variant="outline"
