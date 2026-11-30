@@ -113,7 +113,7 @@ export function TransactionStepFormDialog({
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <Label>Type d&apos;étape</Label>
+              <Label>Type d'étape</Label>
               <Select
                 value={selectedStepType ?? "ADVANCE"}
                 onValueChange={(val) => setValue("stepType", val as FormValues["stepType"])}
@@ -163,53 +163,6 @@ export function TransactionStepFormDialog({
                 {...register("plannedAmount")}
               />
             </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Date de signature</Label>
-              <Input type="date" {...register("signingDate")} />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Date de paiement</Label>
-              <Input type="date" {...register("paymentDate")} />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Mode de paiement</Label>
-              <Select
-                value={watch("paymentMethod") ?? "CASH"}
-                onValueChange={(val) =>
-                  setValue("paymentMethod", val as FormValues["paymentMethod"])
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Mode de paiement" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="CASH">Espèces</SelectItem>
-                  <SelectItem value="CHECK">Chèque</SelectItem>
-                  <SelectItem value="BANK_TRANSFER">
-                    Virement bancaire
-                  </SelectItem>
-                  <SelectItem value="OTHER">Autre</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Référence de paiement</Label>
-              <Input {...register("paymentReference")} />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Nom du destinataire</Label>
-              <Input {...register("receiverName")} />
-            </div>
-
-            <div className="space-y-2 md:col-span-2">
-              <Label>Notes et observations</Label>
-              <Input {...register("notes")} />
-            </div>
           </div>
 
           <div className="flex justify-end gap-2 mt-6">
@@ -233,7 +186,7 @@ export function TransactionStepFormDialog({
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Créer l&apos;étape
+                  Créer l'étape
                 </>
               )}
             </Button>

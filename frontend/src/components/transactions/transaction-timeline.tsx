@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Circle, FileText, CheckCircle2, DollarSign, Loader2 } from "lucide-react";
+import { Clock, Circle, CheckCircle2, CreditCard, FileSignature, Home, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { transactionStepsService } from "@/services/transaction-steps.service";
@@ -15,9 +15,9 @@ const STEP_LABELS: Record<string, string> = {
 };
 
 const STEP_ICONS: Record<string, React.ElementType> = {
-  ADVANCE: DollarSign,
-  PROMISE: FileText,
-  FINAL_SALE: CheckCircle2,
+  ADVANCE: CreditCard,
+  PROMISE: FileSignature,
+  FINAL_SALE: Home,
 };
 
 const STEP_COLORS: Record<string, string> = {
