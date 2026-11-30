@@ -28,6 +28,8 @@ export interface DashboardSummary {
   commissions: number;
   commissionBreakdown: { agency: number; fieldAgent: number; officeAgent: number };
   agentPerformance: AgentPerformanceRow[];
+  fieldAgents: AgentPerformanceRow[];
+  officeAgents: AgentPerformanceRow[];
   properties: { available: number };
   clients: { total: number };
   leads: { new: number };

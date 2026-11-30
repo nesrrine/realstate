@@ -64,6 +64,8 @@ const SUMMARY_PLACEHOLDER: DashboardSummary = {
   commissions: 0,
   commissionBreakdown: { agency: 0, fieldAgent: 0, officeAgent: 0 },
   agentPerformance: [] as AgentPerformanceRow[],
+  fieldAgents: [] as AgentPerformanceRow[],
+  officeAgents: [] as AgentPerformanceRow[],
   properties: { available: 0 },
   clients: { total: 0 },
   leads: { new: 0 },
@@ -242,8 +244,12 @@ export default function DashboardPage() {
   const types = sales?.propertiesByType ?? [];
   const maxType = Math.max(1, ...types.map((i) => i.count));
 
-  const agents = s.agentPerformance ?? [];
-  const maxAgentSales = Math.max(1, ...agents.map((a) => a.sales));
+  const fieldAgents = s.fieldAgents ?? [];
+  const officeAgents = s.officeAgents ?? [];
+  const maxAgentSales = Math.max(
+    1,
+    ...[...fieldAgents, ...officeAgents].map((a) => a.sales),
+  );
 
   return (
     <div className="space-y-8">
@@ -477,49 +483,59 @@ export default function DashboardPage() {
         <Card className="rounded-2xl border shadow-sm">
           <CardHeader>
             <CardTitle>Performance des agents</CardTitle>
-            <CardDescription>Top agents (nombre de ventes)</CardDescription>
+            <CardDescription>Nombre de ventes — terrain &amp; bureau séparés</CardDescription>
           </CardHeader>
-          <CardContent>
-            {!agents.length ? (
-              <EmptyState>Aucune donnée.</EmptyState>
-            ) : (
-              <ol className="space-y-4">
-                {agents.map((a, index) => (
-                  <li key={a.agentId} className="space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={cn(
-                          'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                          index === 0
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-primary/10 text-primary',
-                        )}
-                      >
-                        {initials(a.name)}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="truncate font-medium">{a.name}</p>
-                          <p className="shrink-0 font-bold tabular-nums">
-                            {a.sales} vente{a.sales > 1 ? 's' : ''}
-                          </p>
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {a.properties?.total ?? 0} biens ({a.properties?.available ?? 0} dispo) · Comm.{' '}
-                          {formatDt(a.commissions)} DT
-                        </p>
-                      </div>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${Math.max(3, (a.sales / maxAgentSales) * 100)}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
+          <CardContent className="space-y-6">
+            {(['field', 'office'] as const).map((group) => {
+              const list = group === 'field' ? fieldAgents : officeAgents;
+              return (
+                <div key={group} className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {group === 'field' ? 'Agents de terrain' : 'Agents de bureau'}
+                  </p>
+                  {!list.length ? (
+                    <p className="text-sm text-muted-foreground">Aucune donnée.</p>
+                  ) : (
+                    <ol className="space-y-4">
+                      {list.map((a, index) => (
+                        <li key={`${group}-${a.agentId}`} className="space-y-2">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={cn(
+                                'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
+                                index === 0
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'bg-primary/10 text-primary',
+                              )}
+                            >
+                              {initials(a.name)}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <p className="truncate font-medium">{a.name}</p>
+                                <p className="shrink-0 font-bold tabular-nums">
+                                  {a.sales} vente{a.sales > 1 ? 's' : ''}
+                                </p>
+                              </div>
+                              <p className="text-xs text-muted-foreground">
+                                {a.properties?.total ?? 0} biens ({a.properties?.available ?? 0} dispo) · Comm.{' '}
+                                {formatDt(a.commissions)} DT
+                              </p>
+                            </div>
+                          </div>
+                          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-primary transition-all"
+                              style={{ width: `${Math.max(3, (a.sales / maxAgentSales) * 100)}%` }}
+                            />
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+              );
+            })}
           </CardContent>
         </Card>
       </div>

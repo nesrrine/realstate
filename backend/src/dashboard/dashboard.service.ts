@@ -94,7 +94,8 @@ export class DashboardService {
       rentals,
       revenue,
       commissionsAgg,
-      agentPerformance,
+      fieldAgents,
+      officeAgents,
       recentLeads,
     ] = await Promise.all([
       this.prisma.property.count({
@@ -140,7 +141,8 @@ export class DashboardService {
         where: commissionWhere,
         _sum: { amount: true, agencyAmount: true, fieldAgentAmount: true, officeAgentAmount: true },
       }),
-      this.fetchAgentPerformance(agentId, dateRange, user.role === Role.AGENT ? 1 : 5),
+      this.fetchAgentPerformance(agentId, dateRange, "FIELD", user.role === Role.AGENT ? 1 : 5),
+      this.fetchAgentPerformance(agentId, dateRange, "OFFICE", user.role === Role.AGENT ? 1 : 5),
       this.prisma.lead.findMany({
         where: leadWhere,
         select: {
@@ -175,7 +177,9 @@ export class DashboardService {
         fieldAgent: Math.round(Number(commissionsAgg._sum.fieldAgentAmount ?? 0) * 100) / 100,
         officeAgent: Math.round(Number(commissionsAgg._sum.officeAgentAmount ?? 0) * 100) / 100,
       },
-      agentPerformance,
+      agentPerformance: [...fieldAgents, ...officeAgents],
+      fieldAgents,
+      officeAgents,
       properties: { available: availableProperties },
       clients: { total: totalClients },
       leads: { new: newLeads },
@@ -417,24 +421,28 @@ export class DashboardService {
     }
 
     const dateRange = this.buildDateRange(filter);
-    const agents = await this.fetchAgentPerformance(
-      filter.agentId,
-      dateRange,
-      undefined,
-    );
+    const [fieldAgents, officeAgents] = await Promise.all([
+      this.fetchAgentPerformance(filter.agentId, dateRange, "FIELD"),
+      this.fetchAgentPerformance(filter.agentId, dateRange, "OFFICE"),
+    ]);
+    const agents = [...fieldAgents, ...officeAgents];
 
-    return { agentPerformance: agents, agents };
+    return { agentPerformance: agents, agents, fieldAgents, officeAgents };
   }
 
   private agentPerfCache: { key: string; data: any[]; expires: number } | null = null;
 
-  /** Requête SQL unique — performance agents (transactions, CA, commissions, clients, leads, visites) */
+  /**
+   * Requête SQL unique — performance agents (transactions, CA, commissions, clients, leads, visites).
+   * role: 'FIELD' = agent de terrain seul, 'OFFICE' = agent de bureau seul, 'BOTH' = cumul.
+   */
   private async fetchAgentPerformance(
     agentId: string | undefined,
     dateRange: DateRange | undefined,
+    role: 'FIELD' | 'OFFICE' | 'BOTH' = 'BOTH',
     limit?: number,
   ) {
-    const cacheKey = `${agentId ?? 'all'}|${dateRange?.gte?.toISOString() ?? ''}|${dateRange?.lte?.toISOString() ?? ''}|${limit ?? 'none'}`;
+    const cacheKey = `${agentId ?? 'all'}|${dateRange?.gte?.toISOString() ?? ''}|${dateRange?.lte?.toISOString() ?? ''}|${role}|${limit ?? 'none'}`;
     const now = Date.now();
     if (this.agentPerfCache && this.agentPerfCache.key === cacheKey && this.agentPerfCache.expires > now) {
       return this.agentPerfCache.data;
@@ -455,6 +463,28 @@ export class DashboardService {
     const agentFilter = agentId ? Prisma.sql`AND a.id = ${agentId}` : Prisma.empty;
     const limitSql =
       limit !== undefined ? Prisma.sql`LIMIT ${limit}` : Prisma.empty;
+
+    // Unions transaction / visite filtrées selon le rôle demandé.
+    const txUnion =
+      role === 'FIELD'
+        ? Prisma.sql`SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."fieldAgentId" AS aid FROM transactions t WHERE t."fieldAgentId" IS NOT NULL`
+        : role === 'OFFICE'
+          ? Prisma.sql`SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."officeAgentId" AS aid FROM transactions t WHERE t."officeAgentId" IS NOT NULL`
+          : Prisma.sql`SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."fieldAgentId" AS aid FROM transactions t WHERE t."fieldAgentId" IS NOT NULL UNION ALL SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."officeAgentId" AS aid FROM transactions t WHERE t."officeAgentId" IS NOT NULL`;
+
+    const cmUnion =
+      role === 'FIELD'
+        ? Prisma.sql`SELECT t.id, t."fieldAgentId" AS aid, t."createdAt" FROM transactions t WHERE t."fieldAgentId" IS NOT NULL`
+        : role === 'OFFICE'
+          ? Prisma.sql`SELECT t.id, t."officeAgentId" AS aid, t."createdAt" FROM transactions t WHERE t."officeAgentId" IS NOT NULL`
+          : Prisma.sql`SELECT t.id, t."fieldAgentId" AS aid, t."createdAt" FROM transactions t WHERE t."fieldAgentId" IS NOT NULL UNION ALL SELECT t.id, t."officeAgentId" AS aid, t."createdAt" FROM transactions t WHERE t."officeAgentId" IS NOT NULL`;
+
+    const visitUnion =
+      role === 'FIELD'
+        ? Prisma.sql`SELECT v.id, v.status, v."fieldAgentId" AS aid, v."scheduledAt" FROM visits v WHERE v."fieldAgentId" IS NOT NULL`
+        : role === 'OFFICE'
+          ? Prisma.sql`SELECT v.id, v.status, v."officeAgentId" AS aid, v."scheduledAt" FROM visits v WHERE v."officeAgentId" IS NOT NULL`
+          : Prisma.sql`SELECT v.id, v.status, v."fieldAgentId" AS aid, v."scheduledAt" FROM visits v WHERE v."fieldAgentId" IS NOT NULL UNION ALL SELECT v.id, v.status, v."officeAgentId" AS aid, v."scheduledAt" FROM visits v WHERE v."officeAgentId" IS NOT NULL`;
 
     const rows = await this.prisma.$queryRaw<
       Array<{
@@ -497,13 +527,7 @@ export class DashboardService {
           COUNT(*) FILTER (WHERE x.type = 'RENTAL')::bigint AS rentals,
           COUNT(*)::bigint AS total_transactions,
           COALESCE(SUM(x.amount), 0)::numeric AS total_revenue
-        FROM (
-          SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."fieldAgentId" AS aid
-          FROM transactions t WHERE t."fieldAgentId" IS NOT NULL
-          UNION ALL
-          SELECT t.id, t.type, t.amount, t.status, t."createdAt", t."officeAgentId" AS aid
-          FROM transactions t WHERE t."officeAgentId" IS NOT NULL
-        ) x
+        FROM ( ${txUnion} ) x
         WHERE x.status <> 'CANCELLED'
           ${dateStart}
           ${dateEnd}
@@ -511,13 +535,7 @@ export class DashboardService {
       ) tx ON tx.aid = a.id
       LEFT JOIN (
         SELECT x.aid, COALESCE(SUM(c.amount), 0)::numeric AS total_commissions
-        FROM (
-          SELECT t.id, t."fieldAgentId" AS aid, t."createdAt"
-          FROM transactions t WHERE t."fieldAgentId" IS NOT NULL
-          UNION ALL
-          SELECT t.id, t."officeAgentId" AS aid, t."createdAt"
-          FROM transactions t WHERE t."officeAgentId" IS NOT NULL
-        ) x
+        FROM ( ${cmUnion} ) x
         INNER JOIN commissions c ON c."transactionId" = x.id
         WHERE x."createdAt" IS NOT NULL
           ${dateStart}
@@ -538,13 +556,7 @@ export class DashboardService {
         SELECT aid,
           COUNT(*)::bigint AS total_visits,
           COUNT(*) FILTER (WHERE status = 'COMPLETED')::bigint AS completed_visits
-        FROM (
-          SELECT v.id, v.status, v."fieldAgentId" AS aid, v."scheduledAt"
-          FROM visits v WHERE v."fieldAgentId" IS NOT NULL
-          UNION ALL
-          SELECT v.id, v.status, v."officeAgentId" AS aid, v."scheduledAt"
-          FROM visits v WHERE v."officeAgentId" IS NOT NULL
-        ) vv
+        FROM ( ${visitUnion} ) vv
         WHERE 1 = 1
           ${visitDateStart}
           ${visitDateEnd}
