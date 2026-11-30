@@ -9,8 +9,11 @@ import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  Calendar,
   Check,
   ChevronDown,
+  FileText,
+  Home,
   Loader2,
   Mail,
   Phone,
@@ -741,7 +744,10 @@ export function VisitForm({ mode, visit, prefill }: Props) {
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle>Détails de la visite</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Home className="h-5 w-5" />
+                Détails de la visite
+              </CardTitle>
               <CardDescription>
                 Bien(s) à visiter et informations du rendez-vous
               </CardDescription>
@@ -1078,7 +1084,10 @@ export function VisitForm({ mode, visit, prefill }: Props) {
           {/* Notes */}
           <Card>
             <CardHeader>
-              <CardTitle>Retour de visite</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Retour de visite
+              </CardTitle>
               <CardDescription>
                 Notes et observations suite à la visite
               </CardDescription>
@@ -1102,7 +1111,10 @@ export function VisitForm({ mode, visit, prefill }: Props) {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Statut</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="h-5 w-5" />
+                Statut
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -1134,7 +1146,10 @@ export function VisitForm({ mode, visit, prefill }: Props) {
           {isEdit && visit && (
             <Card>
               <CardHeader>
-                <CardTitle>Informations</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="h-5 w-5" />
+                  Informations
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
