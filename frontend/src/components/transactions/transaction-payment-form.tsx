@@ -31,8 +31,8 @@ const schema = z.object({
   date: z.string().date(),
   paymentMethod: z.enum(["CASH", "CHECK", "BANK_TRANSFER", "OTHER"]),
   reference: z.string().optional(),
-  status: z.enum(["PENDING", "VALIDATED", "CANCELLED"]).optional(),
-  agentId: z.string().optional(),
+  status: z.enum(["PENDING", "VALIDATED", "CANCELLED"]),
+  agentId: z.string().min(1, "Agent requis"),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -173,6 +173,48 @@ export function TransactionPaymentFormDialog({
                   <SelectItem value="OTHER">Autre</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Statut</Label>
+              <Select
+                value={watch("status") ?? "PENDING"}
+                onValueChange={(val) => setValue("status", val as FormValues["status"])}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Statut" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="PENDING">En attente</SelectItem>
+                  <SelectItem value="VALIDATED">Validé</SelectItem>
+                  <SelectItem value="CANCELLED">Annulé</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label>Référence</Label>
+              <Input {...register("reference")} />
+            </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label>Agent responsable</Label>
+              <Select
+                value={(watch("agentId") ?? "") as string}
+                onValueChange={(val) => setValue("agentId", val as string)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Agent" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">Sélectionner un agent</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.agentId && (
+                <p className="text-sm text-destructive">
+                  {errors.agentId.message}
+                </p>
+              )}
             </div>
           </div>
 
