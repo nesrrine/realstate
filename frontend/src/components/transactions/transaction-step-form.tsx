@@ -113,7 +113,7 @@ export function TransactionStepFormDialog({
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <Label>Type d'étape</Label>
+              <Label>Type d&apos;étape</Label>
               <Select
                 value={selectedStepType ?? "ADVANCE"}
                 onValueChange={(val) => setValue("stepType", val as FormValues["stepType"])}
@@ -186,7 +186,7 @@ export function TransactionStepFormDialog({
               ) : (
                 <>
                   <Save className="mr-2 h-4 w-4" />
-                  Créer l'étape
+                  Créer l&apos;étape
                 </>
               )}
             </Button>
