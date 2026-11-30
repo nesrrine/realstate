@@ -132,7 +132,6 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
                     type="button"
                     size="sm"
                     variant={isCompleted ? "default" : "outline"}
-                    disabled={!step}
                     onClick={() => {
                       setEditingStepType(step?.stepType);
                       setStepDialogOpen(true);
