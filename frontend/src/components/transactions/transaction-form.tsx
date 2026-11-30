@@ -29,9 +29,11 @@ import {
 import { transactionsService } from '@/services/transactions.service';
 import { commissionsService, type CommissionPreview } from '@/services/commissions.service';
 import { propertiesService } from '@/services/properties.service';
-import { clientsService, type Client } from '@/services/clients.service';
+import { clientsService } from '@/services/clients.service';
 import { agentsService } from '@/services/agents.service';
 import { getErrorMessage } from '@/lib/errors';
+import { PropertySelect, type PropertyOption } from './property-select';
+import { ClientSelect, type ClientOption } from './client-select';
 
 const schema = z.object({
   propertyId: z.string().min(1, 'Bien requis'),
@@ -92,9 +94,6 @@ export function TransactionForm({
   const propertyId = watch('propertyId');
   const amount = watch('amount');
 
-  const [propertySearch, setPropertySearch] = useState('');
-  const [clientSearch, setClientSearch] = useState('');
-
   const { data: properties = [] } = useQuery({
     queryKey: ['properties', 'options'],
     queryFn: async () => {
@@ -111,13 +110,28 @@ export function TransactionForm({
     },
   });
 
-  const filteredProperties = properties.filter((p) =>
-    `${p.title} ${p.city} ${p.reference ?? ''}`.toLowerCase().includes(propertySearch.toLowerCase()),
-  );
+  const propertyOptions: PropertyOption[] = properties.map((p) => ({
+    id: String(p.id),
+    reference: p.reference ?? undefined,
+    title: p.title,
+    city: p.city,
+    address: p.address ?? undefined,
+    type: p.type ?? undefined,
+    transactionType: p.transactionType ?? undefined,
+    status: p.status ?? undefined,
+    price: typeof p.price === 'number' ? p.price : null,
+    surface: typeof p.surface === 'number' ? p.surface : null,
+  }));
 
-  const filteredClients = clients.filter((c: Client) =>
-    `${c.firstName} ${c.lastName} ${c.email ?? ''} ${c.phone ?? ''}`.toLowerCase().includes(clientSearch.toLowerCase()),
-  );
+  const clientOptions: ClientOption[] = clients.map((c) => ({
+    id: String(c.id),
+    firstName: c.firstName,
+    lastName: c.lastName,
+    phone: c.phone ?? null,
+    email: c.email ?? null,
+    cinOrPassport: c.cinOrPassport ?? null,
+    status: c.status ?? null,
+  }));
 
   const { data: agents = [] } = useQuery({
     queryKey: ['agents', 'options'],
@@ -221,42 +235,11 @@ export function TransactionForm({
           <div className="space-y-2 md:col-span-2">
             <Label>Bien *</Label>
 
-            <div className="space-y-1">
-              <Input
-                placeholder="Rechercher un bien…"
-                value={propertySearch}
-                onChange={(e) => setPropertySearch(e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
-
-            <Controller
-              control={control}
-              name="propertyId"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un bien" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {filteredProperties.length === 0 ? (
-                      <SelectItem disabled value="none" className="text-muted-foreground">
-                        Aucun bien trouvé
-                      </SelectItem>
-                    ) : (
-                      filteredProperties.map((property) => (
-                        <SelectItem key={property.id} value={property.id}>
-                          {property.title} — {property.city}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
+            <PropertySelect
+              options={propertyOptions}
+              value={watch('propertyId')}
+              onChange={(id) => setValue('propertyId', id)}
+              placeholder="Sélectionner un bien…"
             />
 
             {errors.propertyId && (
@@ -269,45 +252,11 @@ export function TransactionForm({
           <div className="space-y-2">
             <Label>Client *</Label>
 
-            <div className="space-y-1">
-              <Input
-                placeholder="Rechercher un client…"
-                value={clientSearch}
-                onChange={(e) => setClientSearch(e.target.value)}
-                className="h-8 text-sm"
-              />
-            </div>
-
-            <Controller
-              control={control}
-              name="clientId"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Client" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {filteredClients.length === 0 ? (
-                      <SelectItem disabled value="none" className="text-muted-foreground">
-                        Aucun client trouvé
-                      </SelectItem>
-                    ) : (
-                      filteredClients.map((client: Client) => (
-                        <SelectItem
-                          key={client.id}
-                          value={String(client.id)}
-                        >
-                          {client.firstName} {client.lastName}
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
+            <ClientSelect
+              options={clientOptions}
+              value={watch('clientId')}
+              onChange={(id) => setValue('clientId', id)}
+              placeholder="Sélectionner un client…"
             />
 
             {errors.clientId && (

@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronDown, Mail, Phone, Search, UserPlus, UserRound } from "lucide-react";
+import { ChevronDown, Mail, Phone, Search, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-interface ClientOption {
+export interface ClientOption {
   id: string;
   firstName: string;
   lastName: string;
@@ -140,6 +139,7 @@ export function ClientSelect({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls="client-select-popover"
           className={cn(
             "flex min-h-12 w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition-all",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -197,6 +197,7 @@ export function ClientSelect({
       </PopoverTrigger>
 
       <PopoverContent
+        id="client-select-popover"
         align="start"
         sideOffset={8}
         className="flex max-h-[min(80vh,560px)] w-[min(94vw,460px)] flex-col overflow-hidden rounded-xl border p-0 shadow-xl"
