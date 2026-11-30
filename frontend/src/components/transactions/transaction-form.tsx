@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Clock, Check, Loader2, Save, Tag, Target, User } from 'lucide-react';
+import { Clock, Check, Home, Loader2, Save, Tag, Target, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -258,7 +258,10 @@ export function TransactionForm({
 
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2">
-            <Label>Bien *</Label>
+            <Label className="flex items-center gap-2">
+              <Home className="h-4 w-4" />
+              Bien <span className="text-destructive">*</span>
+            </Label>
 
             <PropertySelect
               options={propertyOptions}
@@ -275,7 +278,10 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Client *</Label>
+            <Label className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Client <span className="text-destructive">*</span>
+            </Label>
 
             <ClientSelect
               options={clientOptions}
