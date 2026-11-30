@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Loader2, Save } from 'lucide-react';
+import { Clock, Check, Loader2, Save, Tag, Target, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,6 +34,7 @@ import { agentsService } from '@/services/agents.service';
 import { getErrorMessage } from '@/lib/errors';
 import { PropertySelect, type PropertyOption } from './property-select';
 import { ClientSelect, type ClientOption } from './client-select';
+import { AgentSelect } from './agent-select';
 
 const schema = z.object({
   propertyId: z.string().min(1, 'Bien requis'),
@@ -291,29 +292,21 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Agent terrain *</Label>
+            <Label className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Agent terrain <span className="text-destructive">*</span>
+            </Label>
 
-            <Controller
-              control={control}
-              name="fieldAgentId"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Agent terrain" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {agents.map((agent) => (
-                      <SelectItem key={agent.id} value={agent.id}>
-                        {agent.user.firstName} {agent.user.lastName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+            <AgentSelect
+              options={agents.map((a) => ({
+                id: String(a.id),
+                firstName: a.user.firstName,
+                lastName: a.user.lastName,
+                email: a.user.email ?? null,
+              }))}
+              value={watch('fieldAgentId')}
+              onChange={(id) => setValue('fieldAgentId', id)}
+              placeholder="Sélectionner l'agent terrain…"
             />
 
             {errors.fieldAgentId && (
@@ -324,29 +317,21 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Agent bureau *</Label>
+            <Label className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Agent bureau <span className="text-destructive">*</span>
+            </Label>
 
-            <Controller
-              control={control}
-              name="officeAgentId"
-              render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Agent bureau" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {agents.map((agent) => (
-                      <SelectItem key={agent.id} value={agent.id}>
-                        {agent.user.firstName} {agent.user.lastName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+            <AgentSelect
+              options={agents.map((a) => ({
+                id: String(a.id),
+                firstName: a.user.firstName,
+                lastName: a.user.lastName,
+                email: a.user.email ?? null,
+              }))}
+              value={watch('officeAgentId')}
+              onChange={(id) => setValue('officeAgentId', id)}
+              placeholder="Sélectionner l'agent bureau…"
             />
 
             {errors.officeAgentId && (
@@ -359,7 +344,10 @@ export function TransactionForm({
           <input type="hidden" {...register('ownerId')} />
 
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label className="flex items-center gap-2">
+              <Tag className="h-4 w-4" />
+              Type
+            </Label>
 
             <Controller
               control={control}
@@ -370,12 +358,22 @@ export function TransactionForm({
                   onValueChange={field.onChange}
                 >
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue placeholder="Type de transaction" />
                   </SelectTrigger>
 
                   <SelectContent>
-                    <SelectItem value="SALE">Vente</SelectItem>
-                    <SelectItem value="RENTAL">Location</SelectItem>
+                    <SelectItem value="SALE" className="text-emerald-700">
+                      <span className="flex items-center gap-2">
+                        <Tag className="h-3.5 w-3.5" />
+                        Vente
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="RENTAL" className="text-blue-700">
+                      <span className="flex items-center gap-2">
+                        <Tag className="h-3.5 w-3.5" />
+                        Location
+                      </span>
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               )}
@@ -383,7 +381,10 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Statut</Label>
+            <Label className="flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              Statut
+            </Label>
 
             <Controller
               control={control}
@@ -398,10 +399,30 @@ export function TransactionForm({
                   </SelectTrigger>
 
                   <SelectContent>
-                    <SelectItem value="PENDING">En attente</SelectItem>
-                    <SelectItem value="IN_PROGRESS">En cours</SelectItem>
-                    <SelectItem value="COMPLETED">Finalisée</SelectItem>
-                    <SelectItem value="CANCELLED">Annulée</SelectItem>
+                    <SelectItem value="PENDING" className="text-amber-700">
+                      <span className="flex items-center gap-2">
+                        <Clock className="h-3.5 w-3.5" />
+                        En attente
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="IN_PROGRESS" className="text-blue-700">
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        En cours
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="COMPLETED" className="text-emerald-700">
+                      <span className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5" />
+                        Finalisée
+                      </span>
+                    </SelectItem>
+                    <SelectItem value="CANCELLED" className="text-rose-700">
+                      <span className="flex items-center gap-2">
+                        <span className="h-3.5 w-3.5 rounded-full border border-current" />
+                        Annulée
+                      </span>
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               )}
