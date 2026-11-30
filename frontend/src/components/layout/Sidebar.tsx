@@ -26,7 +26,7 @@ import { queryKeys } from '@/lib/query-keys';
 
 const baseNavigation = [
   { name: 'Dashboard', href: '/crm/dashboard', icon: LayoutDashboard },
-  { name: 'Propriétés', href: '/crm/properties', icon: Building2 },
+  { name: 'Biens', href: '/crm/properties', icon: Building2 },
   { name: 'Clients', href: '/crm/clients', icon: Users },
   { name: 'Propriétaires', href: '/crm/owners', icon: KeyRound },
   { name: 'Leads', href: '/crm/leads', icon: UserPlus },

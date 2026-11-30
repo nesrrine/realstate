@@ -172,7 +172,7 @@ export default function LeadsPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Client</TableHead>
-                      <TableHead>Propriété</TableHead>
+                      <TableHead>Bien</TableHead>
                       <TableHead>Source</TableHead>
                       <TableHead>Statut</TableHead>
                       <TableHead>Budget</TableHead>

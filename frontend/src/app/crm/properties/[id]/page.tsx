@@ -114,7 +114,7 @@ export default function PropertyDetailsPage() {
   });
 
   const handleDelete = async () => {
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette propriété ?")) {
+    if (!confirm("Êtes-vous sûr de vouloir supprimer ce bien ?")) {
       return;
     }
 
@@ -264,9 +264,9 @@ export default function PropertyDetailsPage() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
               <Building2 className="h-6 w-6 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold">Propriété non trouvée</h3>
+            <h3 className="text-lg font-semibold">Bien non trouvé</h3>
             <p className="text-sm text-muted-foreground">
-              Cette propriété n&apos;existe pas ou a été supprimée.
+              Ce bien n&apos;existe pas ou a été supprimé.
             </p>
           </CardContent>
         </Card>
