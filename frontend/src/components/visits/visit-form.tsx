@@ -241,6 +241,7 @@ function ClientSelect({
           type="button"
           role="combobox"
           aria-expanded={open}
+          aria-controls="visit-client-select-popover"
           className={cn(
             "flex min-h-12 w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition-all",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
@@ -299,6 +300,7 @@ function ClientSelect({
       </PopoverTrigger>
 
       <PopoverContent
+        id="visit-client-select-popover"
         align="start"
         sideOffset={8}
         className="flex max-h-[min(80vh,560px)] w-[min(94vw,460px)] flex-col overflow-hidden rounded-xl border p-0 shadow-xl"
@@ -547,12 +549,23 @@ export function VisitForm({ mode, visit, prefill }: Props) {
     staleTime: 60_000,
   });
 
-  // Charger les clients
+  // Charger les clients (tous, pas de limite)
   const { data: clients = [], refetch: refetchClients } = useQuery({
     queryKey: queryKeys.clients.list({ limit: 500 }),
     queryFn: async () => {
-      const result = await clientsService.getAll({ limit: 500 });
-      return result.data;
+      const pageSize = 100;
+      const all: Client[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const result = await clientsService.getAll({ page, limit: pageSize });
+        all.push(...result.data);
+        totalPages = result.meta?.totalPages ?? 1;
+        page += 1;
+      } while (page <= totalPages && page <= 200);
+
+      return all;
     },
     staleTime: 60_000,
   });
