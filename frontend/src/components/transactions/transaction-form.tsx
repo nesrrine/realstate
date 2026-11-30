@@ -28,8 +28,8 @@ import {
 
 import { transactionsService } from '@/services/transactions.service';
 import { commissionsService, type CommissionPreview } from '@/services/commissions.service';
-import { propertiesService } from '@/services/properties.service';
-import { clientsService } from '@/services/clients.service';
+import { propertiesService, type Property } from '@/services/properties.service';
+import { clientsService, type Client } from '@/services/clients.service';
 import { agentsService } from '@/services/agents.service';
 import { getErrorMessage } from '@/lib/errors';
 import { PropertySelect, type PropertyOption } from './property-select';
@@ -95,19 +95,43 @@ export function TransactionForm({
   const amount = watch('amount');
 
   const { data: properties = [] } = useQuery({
-    queryKey: ['properties', 'options'],
+    queryKey: ['properties', 'all-options'],
     queryFn: async () => {
-      const result = await propertiesService.getAll({ limit: 100 });
-      return result.data;
+      const pageSize = 100;
+      const all: Property[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const result = await propertiesService.getAll({ page, limit: pageSize });
+        all.push(...result.data);
+        totalPages = result.meta?.totalPages ?? 1;
+        page += 1;
+      } while (page <= totalPages && page <= 200);
+
+      return all;
     },
+    staleTime: 60_000,
   });
 
   const { data: clients = [] } = useQuery({
-    queryKey: ['clients', 'options'],
+    queryKey: ['clients', 'all-options'],
     queryFn: async () => {
-      const result = await clientsService.getAll({ limit: 100 });
-      return result.data;
+      const pageSize = 100;
+      const all: Client[] = [];
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const result = await clientsService.getAll({ page, limit: pageSize });
+        all.push(...result.data);
+        totalPages = result.meta?.totalPages ?? 1;
+        page += 1;
+      } while (page <= totalPages && page <= 200);
+
+      return all;
     },
+    staleTime: 60_000,
   });
 
   const propertyOptions: PropertyOption[] = properties.map((p) => ({
