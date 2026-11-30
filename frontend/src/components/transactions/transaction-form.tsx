@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Clock, Check, Home, Loader2, Save, Tag, Target, User } from 'lucide-react';
+import { Clock, Check, FileText, Home, LayoutGrid, Loader2, Save, Tag, Target, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -248,14 +248,17 @@ export function TransactionForm({
       onSubmit={handleSubmit((values) => mutation.mutate(values))}
       className="space-y-6"
     >
+      {/* Informations principales */}
       <Card>
         <CardHeader>
-          <CardTitle>Informations</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <LayoutGrid className="h-5 w-5" />
+            Informations principales
+          </CardTitle>
           <CardDescription>
-            Vente ou location — commission calculée automatiquement
+            Sélectionnez le bien et le client pour cette transaction.
           </CardDescription>
         </CardHeader>
-
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2">
             <Label className="flex items-center gap-2">
@@ -296,7 +299,21 @@ export function TransactionForm({
               </p>
             )}
           </div>
+        </CardContent>
+      </Card>
 
+      {/* Affectation des agents */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <User className="h-5 w-5" />
+            Affectation des agents
+          </CardTitle>
+          <CardDescription>
+            Désignez les agents terrain et bureau de la transaction.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
               <User className="h-4 w-4" />
@@ -348,7 +365,21 @@ export function TransactionForm({
           </div>
 
           <input type="hidden" {...register('ownerId')} />
+        </CardContent>
+      </Card>
 
+      {/* Détails de transaction */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            Détails de transaction
+          </CardTitle>
+          <CardDescription>
+            Type, statut, montant et date de la transaction.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
               <Tag className="h-4 w-4" />
@@ -436,7 +467,10 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Montant (DT) *</Label>
+            <Label className="flex items-center gap-2">
+              <Tag className="h-4 w-4" />
+              Montant (DT) <span className="text-destructive">*</span>
+            </Label>
             <Input
               type="number"
               min="0"
@@ -452,12 +486,18 @@ export function TransactionForm({
           </div>
 
           <div className="space-y-2">
-            <Label>Date</Label>
+            <Label className="flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              Date
+            </Label>
             <Input type="date" {...register('date')} />
           </div>
 
           <div className="space-y-2 md:col-span-2">
-            <Label>Notes</Label>
+            <Label className="flex items-center gap-2">
+              <FileText className="h-4 w-4" />
+              Notes
+            </Label>
             <Input {...register('notes')} />
           </div>
         </CardContent>
