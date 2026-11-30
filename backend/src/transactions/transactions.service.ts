@@ -676,7 +676,7 @@ export class TransactionsService {
    * SUPPRESSION D'UNE TRANSACTION
    */
   async remove(id: string, user: any) {
-    if (user.role !== Role.ADMIN) {
+    if (user.role !== Role.ADMIN && user.role !== Role.MANAGER) {
       throw new ForbiddenException(
         "Only ADMIN can delete transactions",
       );

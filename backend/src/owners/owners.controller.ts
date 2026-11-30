@@ -54,7 +54,7 @@ export class OwnersController {
   }
 
   @Delete(":id")
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.MANAGER)
   @HttpCode(HttpStatus.OK)
   @ApiParam({ name: "id" })
   @ApiOperation({ summary: "Deactivate owner (ADMIN only)" })

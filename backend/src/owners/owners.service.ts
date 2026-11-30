@@ -111,7 +111,7 @@ export class OwnersService {
 
   // ── REMOVE (soft delete) ────────────────────────────────────────
   async remove(id: string, user: any) {
-    if (user.role !== Role.ADMIN)
+    if (user.role !== Role.ADMIN && user.role !== Role.MANAGER)
       throw new ForbiddenException("Only ADMIN can delete owners");
     const owner = await this.prisma.owner.findUnique({ where: { id } });
     if (!owner) throw new NotFoundException(`Owner ${id} not found`);
