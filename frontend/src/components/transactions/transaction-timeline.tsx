@@ -4,7 +4,9 @@ import { Clock, Circle, FileText, CheckCircle2, DollarSign, Loader2 } from "luci
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { transactionStepsService } from "@/services/transaction-steps.service";
+import { TransactionStepFormDialog } from "@/components/transactions/transaction-step-form";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 
 const STEP_LABELS: Record<string, string> = {
   ADVANCE: "Avance / Acompte",
@@ -32,6 +34,9 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export function TransactionTimeline({ transactionId }: { transactionId: string }) {
+  const [stepDialogOpen, setStepDialogOpen] = useState(false);
+  const [editingStepType, setEditingStepType] = useState<string | undefined>(undefined);
+
   const {
     data: steps,
     isLoading,
@@ -57,10 +62,11 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="h-5 w-5" />
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Clock className="h-5 w-5" />
           Étapes de la transaction
         </CardTitle>
       </CardHeader>
@@ -128,7 +134,8 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
                     variant={isCompleted ? "default" : "outline"}
                     disabled={!step}
                     onClick={() => {
-                      // Ouverture du formulaire d'étape
+                      setEditingStepType(step?.stepType);
+                      setStepDialogOpen(true);
                     }}
                   >
                     {step ? "Gérer" : "Créer"}
@@ -144,5 +151,13 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
         </div>
       </CardContent>
     </Card>
+
+    <TransactionStepFormDialog
+      transactionId={transactionId}
+      open={stepDialogOpen}
+      onClose={() => setStepDialogOpen(false)}
+      stepType={editingStepType}
+    />
+    </>
   );
 }
