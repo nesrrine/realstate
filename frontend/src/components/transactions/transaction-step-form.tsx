@@ -76,11 +76,20 @@ export function TransactionStepFormDialog({
   const selectedStepType = watch("stepType") as string | undefined;
 
   const mutation = useMutation({
-    mutationFn: (values: FormValues) =>
-      transactionStepsService.create({
+    mutationFn: (values: FormValues) => {
+      // Les champs date du formulaire sont au format YYYY-MM-DD ; le backend attend un datetime ISO.
+      const toIso = (v?: string) => {
+        if (!v) return undefined;
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+      };
+      return transactionStepsService.create({
         transactionId,
         ...values,
-      } as CreateTransactionStepDto),
+        signingDate: toIso(values.signingDate),
+        paymentDate: toIso(values.paymentDate),
+      } as CreateTransactionStepDto);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["transaction-steps", transactionId],
