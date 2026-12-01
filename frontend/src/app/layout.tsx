@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
-import 'leaflet/dist/leaflet.css';
 import { ProvidersWrapper } from './providers-wrapper';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });

@@ -18,7 +18,7 @@ import {
 import { publicService, Property, PropertyFilters } from '@/services/public.service';
 import { queryKeys } from '@/lib/query-keys';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, formatArea, getCoverImage, TYPE_LABELS, TRANSACTION_LABELS } from '@/lib/public-constants';
+import { formatPrice, formatArea, getCoverImage, optimizedImageUrl, TYPE_LABELS, TRANSACTION_LABELS } from '@/lib/public-constants';
 
 const SORT_OPTIONS = [
   { value: 'createdAt:desc', label: 'Plus récents' },
@@ -32,7 +32,7 @@ const SORT_OPTIONS = [
 type ViewMode = 'grid' | 'list';
 
 function PropertyCard({ property }: { property: Property }) {
-  const cover = getCoverImage(property.images);
+  const cover = optimizedImageUrl(getCoverImage(property.images), 600);
 
   return (
     <Link href={`/biens/${property.id}`} className="group block">
@@ -99,7 +99,7 @@ function PropertyCard({ property }: { property: Property }) {
 }
 
 function PropertyListItem({ property }: { property: Property }) {
-  const cover = getCoverImage(property.images);
+  const cover = optimizedImageUrl(getCoverImage(property.images), 400);
 
   return (
     <Link href={`/biens/${property.id}`} className="group block">
@@ -217,8 +217,8 @@ export function PropertiesList({
     queryKey: queryKeys.properties.list(filters),
     queryFn: () => getProperties(filters),
     placeholderData: keepPreviousData,
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
   });
 
   const refreshProperties = () => {

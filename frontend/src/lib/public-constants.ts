@@ -45,6 +45,25 @@ export function getCoverImage(images: { url: string; isCover?: boolean }[] | und
   return (cover || images[0]).url;
 }
 
+/**
+ * Renvoie une URL Cloudinary optimisée (largeur, qualité et format auto)
+ * pour alléger le poids des images sans passer par l'optimisation Vercel.
+ * Les URL non-Cloudinary sont renvoyées telles quelles.
+ */
+export function optimizedImageUrl(
+  url: string | null | undefined,
+  width = 600,
+): string {
+  if (!url) return '/images/placeholder-property.svg';
+  if (!url.includes('res.cloudinary.com') || !url.includes('/upload/')) {
+    return url;
+  }
+  return url.replace(
+    '/upload/',
+    `/upload/w_${width},q_auto,f_auto/`,
+  );
+}
+
 export function fullName(p?: { firstName: string; lastName: string } | null): string {
   return p ? `${p.firstName} ${p.lastName}`.trim() : '—';
 }

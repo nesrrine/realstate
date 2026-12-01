@@ -1,13 +1,19 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { Toaster } from 'sonner';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { SiteFooter } from '@/components/site/SiteFooter';
-import { AiChatWidget } from '@/components/ai/ai-chat-widget';
 import { ScrollProgress } from '@/components/motion/scroll-progress';
+
+// Chargé à la demande (widget d'assistance) pour alléger le bundle initial.
+const AiChatWidget = dynamic(
+  () => import('@/components/ai/ai-chat-widget').then((m) => m.AiChatWidget),
+  { ssr: false },
+);
 
 export function ProvidersWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

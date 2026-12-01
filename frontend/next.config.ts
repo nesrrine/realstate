@@ -9,6 +9,11 @@ const BACKEND_URL = (
 ).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
+  // Réduit la taille du bundle en important uniquement les modules utilisés.
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'date-fns', 'recharts'],
+  },
+
   images: {
     // Désactive l'optimisation Vercel pour éviter le quota 5K/5K
     unoptimized: true,
