@@ -72,22 +72,13 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
 
   const allSteps = steps?.data ?? [];
 
-  // Taux de commission (acheteur + vendeur) appliqué aux montants des étapes.
-  const rate = tx.commission ? Number(tx.commission.commissionRate ?? 0) : 0;
-
-  // Montant réellement encaissé pour une étape :
-  // - étape TERMINÉE -> paidAmount, sinon plannedAmount (l'étape est soldée) ;
-  // - sinon -> paidAmount seul (ce qui a été versé).
+  // Les montants des étapes SONT des montants de commission (ex. avance 2000 + final 5000 = 7000).
+  // Montant encaissé d'une étape : étape terminée -> paidAmount sinon plannedAmount ; sinon paidAmount.
   const collectedAmount = (st: (typeof allSteps)[number]) =>
     st.status === "COMPLETED"
       ? Number(st.paidAmount ?? st.plannedAmount ?? 0)
       : Number(st.paidAmount ?? 0);
 
-  // Commission encaissée par étape = montant encaissé × taux.
-  const stepCommission = (st: (typeof allSteps)[number]) =>
-    collectedAmount(st) * rate;
-
-  // Totaux calculés à partir des étapes (prévu vs réellement encaissé).
   const totalPlanned = allSteps.reduce(
     (s, st) => s + Number(st.plannedAmount ?? 0),
     0,
@@ -97,16 +88,14 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
     0,
   );
 
-  // Commission totale (transaction) et commission déjà encaissée via les étapes.
-  const totalCommission = tx.commission ? Number(tx.commission.amount) : 0;
-  const collectedCommission = allSteps.reduce(
-    (s, st) => s + stepCommission(st),
-    0,
-  );
-  const remainingCommission = Math.max(0, totalCommission - collectedCommission);
+  // Commission totale = commission de la transaction (ou somme des étapes prévues).
+  const totalCommission = tx.commission
+    ? Number(tx.commission.amount)
+    : totalPlanned;
+  const remainingCommission = Math.max(0, totalCommission - totalCollected);
   const percent =
     totalCommission > 0
-      ? Math.min(100, (collectedCommission / totalCommission) * 100)
+      ? Math.min(100, (totalCollected / totalCommission) * 100)
       : 0;
 
   return (
@@ -128,7 +117,6 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                   <TableHead>Partie</TableHead>
                   <TableHead className="text-right">Prévu</TableHead>
                   <TableHead className="text-right">Encaissé</TableHead>
-                  <TableHead className="text-right">Commission</TableHead>
                   <TableHead className="text-right">Reste</TableHead>
                 </TableRow>
               </TableHeader>
@@ -156,9 +144,6 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                       <TableCell className="text-right tabular-nums">
                         {formatTND(paid)}
                       </TableCell>
-                      <TableCell className="text-right font-medium tabular-nums text-primary">
-                        {formatTND(stepCommission(st))}
-                      </TableCell>
                       <TableCell className="text-right font-medium tabular-nums text-amber-600">
                         {formatTND(remaining)}
                       </TableCell>
@@ -172,9 +157,6 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatTND(totalCollected)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums text-primary">
-                    {formatTND(collectedCommission)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-amber-600">
                     {formatTND(Math.max(0, totalPlanned - totalCollected))}
@@ -196,7 +178,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
           <div className="rounded-lg border p-3">
             <p className="text-xs text-muted-foreground">Commission encaissée</p>
             <p className="font-semibold text-emerald-600">
-              {formatTND(collectedCommission)}
+              {formatTND(totalCollected)}
             </p>
           </div>
           <div className="rounded-lg border p-3">
@@ -224,7 +206,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
         <div className="border-t pt-4">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Percent className="h-3 w-3" />
-            <span>Commission encaissée : {formatTND(collectedCommission)}</span>
+            <span>Commission encaissée : {formatTND(totalCollected)}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
             <TrendingDown className="h-3 w-3" />
