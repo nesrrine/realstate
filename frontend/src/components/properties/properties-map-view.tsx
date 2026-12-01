@@ -36,6 +36,7 @@ export function PropertiesMapView({ items }: PropertiesMapViewProps) {
           title: p.title,
           address: p.address,
           city: p.city,
+          district: p.district ?? undefined,
           latitude: Number(p.latitude),
           longitude: Number(p.longitude),
           price: Number(p.price),

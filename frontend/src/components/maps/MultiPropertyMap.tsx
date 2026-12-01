@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
@@ -14,6 +14,7 @@ interface Property {
   title: string;
   address: string;
   city: string;
+  district?: string;
   latitude: number;
   longitude: number;
   price: number;
@@ -26,9 +27,35 @@ interface MultiPropertyMapProps {
   zoom?: number;
 }
 
+// Palette de couleurs par zone (ville / quartier).
+const ZONE_COLORS = [
+  '#2563eb',
+  '#dc2626',
+  '#059669',
+  '#d97706',
+  '#7c3aed',
+  '#0891b2',
+  '#db2777',
+  '#65a30d',
+];
+
+function zoneKey(p: Property): string {
+  return p.district ? `${p.city} · ${p.district}` : p.city;
+}
+
+function zoneIcon(color: string): L.DivIcon {
+  return L.divIcon({
+    className: 'zone-marker',
+    html: `<span style="display:block;width:16px;height:16px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></span>`,
+    iconSize: [16, 16],
+    iconAnchor: [8, 16],
+    popupAnchor: [0, -16],
+  });
+}
+
 function FitBoundsUpdater({ properties }: { properties: Property[] }) {
   const map = useMap();
-  
+
   useEffect(() => {
     if (properties.length > 0) {
       const bounds = L.latLngBounds(
@@ -37,7 +64,7 @@ function FitBoundsUpdater({ properties }: { properties: Property[] }) {
       map.fitBounds(bounds, { padding: [50, 50] });
     }
   }, [map, properties]);
-  
+
   return null;
 }
 
@@ -46,9 +73,26 @@ export function MultiPropertyMap({
   height = '500px',
   zoom = 12,
 }: MultiPropertyMapProps) {
+  // Regroupe les biens par zone et attribue une couleur à chaque zone.
+  const { zones, colorByZone } = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of properties) {
+      const key = zoneKey(p);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const colorByZone = new Map<string, string>();
+    [...counts.keys()].forEach((key, i) => {
+      colorByZone.set(key, ZONE_COLORS[i % ZONE_COLORS.length]);
+    });
+    const zones = [...counts.entries()]
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count);
+    return { zones, colorByZone };
+  }, [properties]);
+
   if (properties.length === 0) {
     return (
-      <div 
+      <div
         className="flex items-center justify-center bg-muted rounded-lg"
         style={{ height, width: '100%' }}
       >
@@ -62,7 +106,9 @@ export function MultiPropertyMap({
     : [48.8566, 2.3522]; // Paris par défaut
 
   return (
-    <div style={{ height, width: '100%', borderRadius: '0.5rem', overflow: 'hidden' }}>
+    <div
+      style={{ height, width: '100%', borderRadius: '0.5rem', overflow: 'hidden', position: 'relative' }}
+    >
       <MapContainer
         center={center}
         zoom={zoom}
@@ -73,44 +119,71 @@ export function MultiPropertyMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-        {properties.map((property) => (
-          <Marker
-            key={property.id}
-            position={[property.latitude, property.longitude]}
-          >
-            <Popup>
-              <div className="p-2 min-w-[220px]">
-                <Link
-                  href={`/crm/properties/${property.id}`}
-                  className="font-semibold text-primary hover:underline block mb-1"
-                >
-                  {property.title}
-                </Link>
-                <p className="text-sm text-gray-600 mb-1">
-                  {property.address}, {property.city}
-                </p>
-                <p className="text-sm font-medium text-primary mb-3">
-                  {formatPrice(Number(property.price))}
-                  {property.transactionType === 'RENTAL' ? '/mois' : ''}
-                </p>
-                <a
-                  href={`https://www.google.com/maps?q=${property.latitude},${property.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center text-xs text-blue-600 hover:underline font-medium"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M10 0C6.134 0 3 3.134 3 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5c-1.381 0-2.5-1.119-2.5-2.5S8.619 4.5 10 4.5s2.5 1.119 2.5 2.5S11.381 9.5 10 9.5z"/>
-                  </svg>
-                  Ouvrir dans Google Maps
-                </a>
-              </div>
-            </Popup>
-          </Marker>
-        ))}
+        {properties.map((property) => {
+          const key = zoneKey(property);
+          const color = colorByZone.get(key) ?? ZONE_COLORS[0];
+          return (
+            <Marker
+              key={property.id}
+              position={[property.latitude, property.longitude]}
+              icon={zoneIcon(color)}
+            >
+              <Popup>
+                <div className="p-2 min-w-[220px]">
+                  <Link
+                    href={`/crm/properties/${property.id}`}
+                    className="font-semibold text-primary hover:underline block mb-1"
+                  >
+                    {property.title}
+                  </Link>
+                  <p className="text-xs font-medium text-gray-500 mb-1">
+                    Zone : {key}
+                  </p>
+                  <p className="text-sm text-gray-600 mb-1">
+                    {property.address}, {property.city}
+                  </p>
+                  <p className="text-sm font-medium text-primary mb-3">
+                    {formatPrice(Number(property.price))}
+                    {property.transactionType === 'RENTAL' ? '/mois' : ''}
+                  </p>
+                  <a
+                    href={`https://www.google.com/maps?q=${property.latitude},${property.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-xs text-blue-600 hover:underline font-medium"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path d="M10 0C6.134 0 3 3.134 3 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5c-1.381 0-2.5-1.119-2.5-2.5S8.619 4.5 10 4.5s2.5 1.119 2.5 2.5S11.381 9.5 10 9.5z"/>
+                    </svg>
+                    Ouvrir dans Google Maps
+                  </a>
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
         <FitBoundsUpdater properties={properties} />
       </MapContainer>
+
+      {/* Légende des zones */}
+      <div className="absolute left-3 top-3 z-[1000] max-h-[70%] overflow-auto rounded-lg bg-white/95 p-3 text-xs shadow-md ring-1 ring-slate-200">
+        <p className="mb-2 font-semibold text-slate-700">
+          Biens par zone ({zones.length})
+        </p>
+        <ul className="space-y-1">
+          {zones.map((z) => (
+            <li key={z.label} className="flex items-center gap-2 text-slate-600">
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: colorByZone.get(z.label) }}
+              />
+              <span className="truncate">{z.label}</span>
+              <span className="ml-auto font-semibold text-slate-800">{z.count}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
