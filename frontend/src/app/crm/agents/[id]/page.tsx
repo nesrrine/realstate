@@ -211,6 +211,8 @@ export default function AgentDetailPage() {
   const canResetPassword = targetRole === "AGENT" && !isSelf;
   // Accès aux frais : réservé au gérant (cf. le texte de la carte)
   const canToggleCash = user.role === "MANAGER" && !isSelf;
+  // Accès aux propriétaires : gérant ou admin
+  const canToggleOwners = (user.role === "MANAGER" || user.role === "ADMIN") && !isSelf;
 
   const isActive = !!agent.user.isActive;
   const isOffice = agent.agentType === "OFFICE";
@@ -447,7 +449,7 @@ export default function AgentDetailPage() {
                   ? "Cet agent peut consulter et créer les propriétaires de l'agence."
                   : "Accès réservé au gérant. Le gérant peut autoriser cet agent à consulter et créer les propriétaires."}
               </p>
-              {canToggleCash && (
+              {canToggleOwners && (
                 <Button
                   className="w-full"
                   variant={agent.canManageOwners ? "outline" : "default"}
