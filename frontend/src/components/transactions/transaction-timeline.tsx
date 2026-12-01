@@ -4,6 +4,7 @@ import { Clock, Circle, CheckCircle2, CreditCard, FileSignature, Home, Loader2, 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { transactionStepsService } from "@/services/transaction-steps.service";
+import type { TransactionStep } from "@/services/transaction-steps.service";
 import { TransactionStepFormDialog } from "@/components/transactions/transaction-step-form";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -48,6 +49,7 @@ const PARTY_STYLES: Record<string, string> = {
 export function TransactionTimeline({ transactionId }: { transactionId: string }) {
   const [stepDialogOpen, setStepDialogOpen] = useState(false);
   const [editingStepType, setEditingStepType] = useState<string | undefined>(undefined);
+  const [editingStep, setEditingStep] = useState<TransactionStep | null>(null);
 
   const {
     data: steps,
@@ -93,6 +95,7 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
             type="button"
             size="sm"
             onClick={() => {
+              setEditingStep(null);
               setEditingStepType(undefined);
               setStepDialogOpen(true);
             }}
@@ -190,6 +193,7 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
                             size="sm"
                             variant={isCompleted ? "default" : "outline"}
                             onClick={() => {
+                              setEditingStep(step);
                               setEditingStepType(step.stepType);
                               setStepDialogOpen(true);
                             }}
@@ -211,6 +215,7 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
         open={stepDialogOpen}
         onClose={() => setStepDialogOpen(false)}
         stepType={editingStepType}
+        step={editingStep}
       />
     </>
   );
