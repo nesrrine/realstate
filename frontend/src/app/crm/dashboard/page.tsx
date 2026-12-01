@@ -16,6 +16,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 import { dashboardService } from '@/services/dashboard.service';
+import { useAuth } from '@/providers/AuthProvider';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { TYPE_LABELS } from '@/lib/property-constants';
 import type { PropertyType } from '@/services/properties.service';
@@ -201,6 +202,7 @@ function DashboardSkeleton() {
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<3 | 6 | 12>(12);
+  const { isAgent } = useAuth();
 
   const { data: summary, isLoading: loadingSummary } = useQuery({
     queryKey: queryKeys.dashboard.summary(),
@@ -257,6 +259,148 @@ export default function DashboardPage() {
     1,
     ...[...fieldAgents, ...officeAgents].map(agentScore),
   );
+
+  // ── Dashboard agent : uniquement des compteurs (aucun montant) ──
+  if (isAgent) {
+    const agentKpis = [
+      { title: 'Ventes', value: s.sales, icon: TrendingUp, tone: 'sky' as Tone },
+      { title: 'Locations', value: s.rentals, icon: TrendingUp, tone: 'violet' as Tone },
+      { title: 'Biens disponibles', value: s.availableProperties, icon: Building2, tone: 'sky' as Tone },
+      { title: 'Clients actifs', value: s.totalClients, icon: Users, tone: 'violet' as Tone },
+      { title: 'Nouveaux leads (7 j)', value: s.newLeads, icon: UserPlus, tone: 'amber' as Tone },
+      {
+        title: 'Visites du jour',
+        value: s.visitsToday,
+        icon: CalendarDays,
+        tone: 'emerald' as Tone,
+      },
+    ];
+
+    return (
+      <div className="space-y-8">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
+            {format(new Date(), 'EEEE d MMMM yyyy', { locale: fr })}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight">Tableau de bord</h1>
+          <p className="text-muted-foreground">Votre activité</p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {agentKpis.map((k) => (
+            <KpiCard
+              key={k.title}
+              title={k.title}
+              value={k.value}
+              icon={k.icon}
+              tone={k.tone}
+            />
+          ))}
+        </div>
+
+        {/* Ventes & locations par mois (compteurs uniquement) */}
+        <Card className="rounded-2xl border shadow-sm">
+          <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+            <div className="space-y-1">
+              <CardTitle>Ventes &amp; locations par mois</CardTitle>
+              <CardDescription>{period} derniers mois</CardDescription>
+            </div>
+            <div className="flex items-center gap-4 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-primary" /> Ventes
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-primary/35" /> Locations
+              </span>
+              <select
+                value={period}
+                onChange={(e) => setPeriod(Number(e.target.value) as 3 | 6 | 12)}
+                className="rounded-lg border bg-background px-2 py-1 text-xs text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                aria-label="Période du graphique"
+              >
+                <option value={3}>3 mois</option>
+                <option value={6}>6 mois</option>
+                <option value={12}>12 mois</option>
+              </select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {!months.length ? (
+              <EmptyState>Aucune donnée.</EmptyState>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex h-48 items-end gap-2 sm:gap-3">
+                  {months.map((row) => {
+                    const total = row.sales + row.rentals;
+                    const heightPct = total > 0 ? Math.max(6, (total / maxMonth) * 100) : 0;
+                    return (
+                      <div
+                        key={row.month}
+                        className="group flex h-full flex-1 flex-col items-center justify-end gap-2"
+                        title={`${row.month} — ${row.sales} vente(s), ${row.rentals} location(s)`}
+                      >
+                        <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+                          {total > 0 ? total : ''}
+                        </span>
+                        <div className="flex w-full flex-1 items-end">
+                          {total > 0 ? (
+                            <div
+                              className="flex w-full flex-col overflow-hidden rounded-t-lg transition-opacity group-hover:opacity-80"
+                              style={{ height: `${heightPct}%` }}
+                            >
+                              <div className="bg-primary/35" style={{ flexGrow: row.rentals }} />
+                              <div className="bg-primary" style={{ flexGrow: row.sales }} />
+                            </div>
+                          ) : (
+                            <div className="h-0.5 w-full rounded bg-muted" />
+                          )}
+                        </div>
+                        <span className="text-[11px] text-muted-foreground">{monthLabel(row.month)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 border-t pt-4 text-center">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Ventes</p>
+                    <p className="text-lg font-bold tabular-nums">{months.reduce((a, m) => a + m.sales, 0)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Locations</p>
+                    <p className="text-lg font-bold tabular-nums">{months.reduce((a, m) => a + m.rentals, 0)}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Biens par type (compteurs) */}
+        <Card className="rounded-2xl border shadow-sm">
+          <CardHeader>
+            <CardTitle>Biens par type</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!types.length ? (
+              <EmptyState>Aucun bien.</EmptyState>
+            ) : (
+              <ul className="space-y-4">
+                {types.map((item) => (
+                  <Meter
+                    key={item.type}
+                    label={TYPE_LABELS[item.type as PropertyType] ?? item.type}
+                    value={item.count}
+                    max={maxType}
+                  />
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
