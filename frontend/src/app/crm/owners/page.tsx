@@ -25,17 +25,46 @@ import { usePersistentState } from '@/hooks/use-persistent-state';
 
 export default function OwnersPage() {
   // La fiche et la modification sont réservées aux managers et admins (API)
-  const { isManager, isAdmin } = useAuth();
+  const { isManager, isAdmin, isAgent } = useAuth();
   const canManage = isManager || isAdmin;
   const [filters, setFilters] = usePersistentState<OwnerFilters>('proprietaires', { page: 1, limit: 20 });
+
+  // Les agents doivent être autorisés par le gérant (comme pour la caisse).
+  const { data: hasAccess, isLoading: loadingAccess } = useQuery({
+    queryKey: ['owners', 'access'],
+    queryFn: () => ownersService.getAccess(),
+    enabled: isAgent,
+  });
 
   const { data: list, isLoading } = useQuery({
     queryKey: queryKeys.owners.list(filters),
     queryFn: () => ownersService.getList(filters),
+    enabled: !isAgent || hasAccess === true,
   });
 
   const owners = list?.data ?? [];
   const total = list?.meta?.total ?? 0;
+
+  if (isAgent && loadingAccess) {
+    return <div className="py-12 text-center text-muted-foreground">Chargement...</div>;
+  }
+
+  if (isAgent && !hasAccess) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Propriétaires</h1>
+          <p className="text-muted-foreground">Les personnes qui vous confient leurs biens</p>
+        </div>
+        <Card>
+          <CardContent className="py-16 text-center text-muted-foreground">
+            L&apos;accès aux propriétaires n&apos;est pas autorisé. Demandez au gérant de vous
+            l&apos;accorder.
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

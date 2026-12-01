@@ -9,6 +9,7 @@ import { OwnersService } from "./owners.service";
 import { CreateOwnerDto } from "./dto/create-owner.dto";
 import { UpdateOwnerDto } from "./dto/update-owner.dto";
 import { OwnerFilterDto } from "./dto/owner-filter.dto";
+import { OwnerAccessDto } from "./dto/owner-access.dto";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { RolesGuard } from "../common/guards/roles.guard";
 import { Roles } from "../common/decorators/roles.decorator";
@@ -22,6 +23,21 @@ import { Role } from "../common/enums/role.enum";
 export class OwnersController {
   constructor(private service: OwnersService) {}
 
+  @Get("access")
+  @Roles(Role.ADMIN, Role.MANAGER, Role.AGENT)
+  @ApiOperation({ summary: "Current user can access owners?" })
+  async access(@CurrentUser() user: any) {
+    return { allowed: await this.service.hasAccess(user) };
+  }
+
+  @Put("access/:agentId")
+  @Roles(Role.ADMIN, Role.MANAGER)
+  @ApiParam({ name: "agentId" })
+  @ApiOperation({ summary: "Grant / revoke an agent's owners access (manager)" })
+  setAccess(@Param("agentId") agentId: string, @Body() dto: OwnerAccessDto) {
+    return this.service.setAgentAccess(agentId, dto.enabled);
+  }
+
   @Get()
   @Roles(Role.ADMIN, Role.MANAGER, Role.AGENT)
   @ApiOperation({ summary: "List owners (ADMIN/MANAGER/AGENT)" })
@@ -30,7 +46,7 @@ export class OwnersController {
   }
 
   @Get(":id")
-  @Roles(Role.ADMIN, Role.MANAGER)
+  @Roles(Role.ADMIN, Role.MANAGER, Role.AGENT)
   @ApiParam({ name: "id" })
   @ApiOperation({ summary: "Get owner with properties and transactions" })
   findOne(@Param("id") id: string, @CurrentUser() user: any) {

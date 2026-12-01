@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 import { agentsService } from "@/services/agents.service";
 import { cashService } from "@/services/cash.service";
+import { ownersService } from "@/services/owners.service";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -141,6 +142,19 @@ export default function AgentDetailPage() {
         canManageCash
           ? "Accès aux frais et dépenses accordé"
           : "Accès aux frais et dépenses retiré",
+      );
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });
+
+  const ownersAccess = useMutation({
+    mutationFn: (enabled: boolean) => ownersService.setAgentAccess(id, enabled),
+    onSuccess: ({ canManageOwners }) => {
+      qc.invalidateQueries({ queryKey: ["agents"] });
+      toast.success(
+        canManageOwners
+          ? "Accès aux propriétaires accordé"
+          : "Accès aux propriétaires retiré",
       );
     },
     onError: (e) => toast.error(getErrorMessage(e)),
@@ -403,6 +417,46 @@ export default function AgentDetailPage() {
                   {cashAccess.isPending
                     ? "Mise à jour..."
                     : agent.canManageCash
+                      ? "Retirer l'accès"
+                      : "Autoriser l'accès"}
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Building2 className="h-4 w-4 text-muted-foreground" />
+                Propriétaires
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    agent.canManageOwners ? "bg-green-500" : "bg-muted-foreground"
+                  }`}
+                />
+                <span className="text-sm font-medium">
+                  {agent.canManageOwners ? "Accès autorisé" : "Accès non autorisé"}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {agent.canManageOwners
+                  ? "Cet agent peut consulter et créer les propriétaires de l'agence."
+                  : "Accès réservé au gérant. Le gérant peut autoriser cet agent à consulter et créer les propriétaires."}
+              </p>
+              {canToggleCash && (
+                <Button
+                  className="w-full"
+                  variant={agent.canManageOwners ? "outline" : "default"}
+                  disabled={ownersAccess.isPending}
+                  onClick={() => ownersAccess.mutate(!agent.canManageOwners)}
+                >
+                  {ownersAccess.isPending
+                    ? "Mise à jour..."
+                    : agent.canManageOwners
                       ? "Retirer l'accès"
                       : "Autoriser l'accès"}
                 </Button>

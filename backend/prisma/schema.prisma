@@ -36,6 +36,7 @@ model Agent {
   updatedAt               DateTime            @updatedAt
   agentType               AgentType           @default(FIELD)
   canManageCash           Boolean             @default(false)
+  canManageOwners         Boolean             @default(false)
   user                    User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   clientInteractions      ClientInteraction[]
   clients                 Client[]            @relation("ClientAgent")

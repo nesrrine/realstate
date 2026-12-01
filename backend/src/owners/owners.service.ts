@@ -18,13 +18,36 @@ const OWNER_SELECT = {
 export class OwnersService {
   constructor(private prisma: PrismaService) {}
 
+  // ── ACCÈS ─────────────────────────────────────────────────────────
+  /** Gérant/admin : toujours. Agent : seulement si le gérant l'a autorisé. */
+  async hasAccess(user: any): Promise<boolean> {
+    if (user.role === Role.ADMIN || user.role === Role.MANAGER) return true;
+    if (user.role !== Role.AGENT) return false;
+    const agent = await this.prisma.agent.findUnique({
+      where: { userId: user.id },
+      select: { canManageOwners: true },
+    });
+    return !!agent?.canManageOwners;
+  }
+
+  private async assertAccess(user: any) {
+    if (!(await this.hasAccess(user)))
+      throw new ForbiddenException("Accès aux propriétaires non autorisé par le gérant");
+  }
+
+  async setAgentAccess(agentId: string, enabled: boolean) {
+    const agent = await this.prisma.agent.findUnique({ where: { id: agentId }, select: { id: true } });
+    if (!agent) throw new NotFoundException(`Agent ${agentId} not found`);
+    return this.prisma.agent.update({
+      where: { id: agentId },
+      data: { canManageOwners: enabled },
+      select: { id: true, canManageOwners: true },
+    });
+  }
+
   // ── FIND ALL ────────────────────────────────────────────────────
   async findAll(filter: OwnerFilterDto, user: any) {
-    // AGENT can see owners (for property creation dropdown)
-    if (user.role === Role.AGENT) {
-      // Optionally filter to owners linked to agent's properties
-      // For now, allow all owners since they can create new ones
-    }
+    await this.assertAccess(user);
 
     const page  = filter.page  ?? 1;
     const limit = Math.min(filter.limit ?? 20, 100);
@@ -61,6 +84,7 @@ export class OwnersService {
 
   // ── FIND ONE ────────────────────────────────────────────────────
   async findOne(id: string, user: any) {
+    await this.assertAccess(user);
     const owner = await this.prisma.owner.findUnique({
       where: { id },
       select: {
@@ -84,6 +108,7 @@ export class OwnersService {
 
   // ── CREATE ──────────────────────────────────────────────────────
   async create(dto: CreateOwnerDto, user: any) {
+    await this.assertAccess(user);
     if (dto.email) {
       const exists = await this.prisma.owner.findUnique({ where: { email: dto.email } });
       if (exists) throw new ConflictException(`Email ${dto.email} already registered`);

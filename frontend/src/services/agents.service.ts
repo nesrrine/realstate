@@ -33,6 +33,7 @@ export interface AgentListItem extends AgentOption {
   avatarUrl?: string | null;
   agentType?: AgentType;
   canManageCash?: boolean;
+  canManageOwners?: boolean;
   createdAt?: string;
   updatedAt?: string;
   user: AgentUser;

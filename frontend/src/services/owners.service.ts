@@ -72,6 +72,16 @@ export interface CreateOwnerDto {
 export type UpdateOwnerDto = Partial<CreateOwnerDto> & { isActive?: boolean };
 
 export const ownersService = {
+  async getAccess(): Promise<boolean> {
+    const { data } = await apiClient.get('/owners/access');
+    return !!data?.allowed;
+  },
+
+  async setAgentAccess(agentId: string, enabled: boolean) {
+    const { data } = await apiClient.put(`/owners/access/${agentId}`, { enabled });
+    return data as { id: string; canManageOwners: boolean };
+  },
+
   async getOptions(): Promise<OwnerOption[]> {
     const { data } = await apiClient.get('/owners', { params: { limit: 100 } });
     return Array.isArray(data) ? data : (data?.data ?? []);
