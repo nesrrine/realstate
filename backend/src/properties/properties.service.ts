@@ -73,7 +73,7 @@ const PROPERTY_SELECT = {
   createdAt: true,
   updatedAt: true,
   agent: { select: { id: true, user: { select: { firstName: true, lastName: true, email: true, phone: true } } } },
-  owner: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
+  owner: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, whatsapp: true, city: true, address: true } },
   images: {
     select: { id: true, url: true, altText: true, isCover: true, order: true },
     orderBy: [{ isCover: "desc" as const }, { order: "asc" as const }],

@@ -124,6 +124,9 @@ export interface Property {
     lastName: string;
     email?: string | null;
     phone?: string | null;
+    whatsapp?: string | null;
+    city?: string | null;
+    address?: string | null;
   };
   images: PropertyImage[];
   documents?: PropertyDocument[];

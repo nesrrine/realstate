@@ -41,10 +41,14 @@ import {
   Globe,
   EyeOff,
   Expand,
+  UserRound,
+  Phone,
+  Mail,
 } from "lucide-react";
 import { downloadBlob } from "@/utils/download";
 import { shareLink } from "@/lib/share";
 import { useAuth } from "@/providers/AuthProvider";
+import { ownersService } from "@/services/owners.service";
 import { canDelete, canEditProperty } from "@/lib/permissions";
 import { toast } from "sonner";
 import { queryKeys } from "@/lib/query-keys";
@@ -96,7 +100,7 @@ export default function PropertyDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const propertyId = params.id as string;
-  const { user } = useAuth();
+  const { user, isAgent } = useAuth();
   const canCreateTransaction = user?.role === "ADMIN" || user?.role === "MANAGER";
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -104,6 +108,14 @@ export default function PropertyDetailsPage() {
   const [isPublishing, setIsPublishing] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const qc = useQueryClient();
+
+  // Les agents ne voient le propriétaire que s'ils y sont autorisés (comme la caisse).
+  const { data: ownersAccess } = useQuery({
+    queryKey: ["owners", "access"],
+    queryFn: () => ownersService.getAccess(),
+    enabled: isAgent,
+  });
+  const canViewOwner = !isAgent || ownersAccess === true;
 
   const {
     data: property,
@@ -793,6 +805,76 @@ export default function PropertyDetailsPage() {
               </dl>
             </CardContent>
           </Card>
+
+          {/* Propriétaire (visible uniquement pour les agents autorisés) */}
+          {canViewOwner && property.owner && (
+            <Card>
+              <CardHeader className="pb-1">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <UserRound className="h-4 w-4 text-muted-foreground" />
+                  Propriétaire
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    {`${property.owner.firstName?.[0] ?? ""}${property.owner.lastName?.[0] ?? ""}`.toUpperCase() || "?"}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">
+                      {property.owner.firstName} {property.owner.lastName}
+                    </p>
+                    {property.owner.city && (
+                      <p className="truncate text-xs text-muted-foreground">{property.owner.city}</p>
+                    )}
+                  </div>
+                </div>
+                <dl className="space-y-2 text-sm">
+                  {property.owner.phone && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <a href={`tel:${property.owner.phone}`} className="text-primary hover:underline">
+                        {property.owner.phone}
+                      </a>
+                    </div>
+                  )}
+                  {property.owner.whatsapp && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <a
+                        href={`https://wa.me/${property.owner.whatsapp.replace(/[^0-9]/g, "")}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary hover:underline"
+                      >
+                        WhatsApp
+                      </a>
+                    </div>
+                  )}
+                  {property.owner.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <a href={`mailto:${property.owner.email}`} className="truncate text-primary hover:underline">
+                        {property.owner.email}
+                      </a>
+                    </div>
+                  )}
+                  {property.owner.address && (
+                    <div className="flex items-start gap-2">
+                      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="text-muted-foreground">{property.owner.address}</span>
+                    </div>
+                  )}
+                </dl>
+                <Button className="w-full justify-start" variant="outline" asChild>
+                  <Link href={`/crm/owners/${property.owner.id}`}>
+                    <UserRound className="mr-2 h-4 w-4" />
+                    Voir la fiche propriétaire
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           <AiPriceEstimateCard propertyId={propertyId} isRental={isRental} />
         </aside>
