@@ -75,9 +75,9 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
   // Taux de commission (acheteur + vendeur) appliqué aux montants des étapes.
   const rate = tx.commission ? Number(tx.commission.commissionRate ?? 0) : 0;
 
-  // Commission générée par chaque étape = montant de l'étape × taux.
+  // Commission générée par chaque étape = montant réellement encaissé × taux.
   const stepCommission = (st: (typeof allSteps)[number]) =>
-    Number(st.paidAmount ?? st.plannedAmount ?? 0) * rate;
+    Number(st.paidAmount ?? 0) * rate;
 
   // Totaux calculés à partir des étapes (prévu vs réellement encaissé).
   const totalPlanned = allSteps.reduce(
