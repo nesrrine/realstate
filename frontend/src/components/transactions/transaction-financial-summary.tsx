@@ -99,6 +99,22 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
       ? Math.min(100, (totalPlanned / totalCommission) * 100)
       : 0;
 
+  // Étapes ordonnées (date de création croissante) pour un reste CUMULATIF :
+  // reste à l'étape N = commission totale - somme des montants saisis jusqu'à N.
+  const orderedSteps = [...allSteps].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  );
+  let cumulative = 0;
+  const rows = orderedSteps.map((st) => {
+    cumulative += Number(st.plannedAmount ?? 0);
+    return {
+      step: st,
+      planned: Number(st.plannedAmount ?? 0),
+      paid: collectedAmount(st),
+      remaining: Math.max(0, totalCommission - cumulative),
+    };
+  });
+
   return (
     <Card>
       <CardHeader>
@@ -122,11 +138,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {allSteps.map((st) => {
-                  const planned = Number(st.plannedAmount ?? 0);
-                  const paid = collectedAmount(st);
-                  // Reste par étape = commission totale - montant saisi de l'étape.
-                  const remaining = Math.max(0, totalCommission - planned);
+                {rows.map(({ step: st, paid, remaining }) => {
                   return (
                     <TableRow key={st.id}>
                       <TableCell className="font-medium">
