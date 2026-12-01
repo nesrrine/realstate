@@ -29,8 +29,8 @@ import { useDebounce } from '@/hooks/use-debounce';
 import { GOVERNORATE_LIST, getDelegations } from '@/lib/tunisia-locations';
 
 const ALL = '__all__';
-const PRICE_MAX = 2000000;
-const SURFACE_MAX = 500;
+const PRICE_MAX = 10_000_000;
+const SURFACE_MAX = 5_000;
 
 const TRANSACTION_TYPES = [
   { value: 'SALE', label: 'Vente', icon: Home },
@@ -49,6 +49,17 @@ const PROPERTY_TYPES = [
 ];
 
 const fmt = (n: number) => n.toLocaleString('fr-FR');
+
+// Ne garde que les chiffres d'une saisie (les séparateurs sont ignorés).
+const digitsOnly = (raw: string) => raw.replace(/\D/g, '');
+
+// Convertit une saisie en entier positif (0 si vide).
+const toPositiveInt = (raw: string, fallback = 0): number => {
+  const digits = digitsOnly(raw);
+  if (digits === '') return fallback;
+  const n = parseInt(digits, 10);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+};
 
 function getNumberParam(params: URLSearchParams, key: string, fallback: number): number {
   const value = params.get(key);
@@ -107,6 +118,11 @@ export function PropertiesFilters({
     getNumberParam(new URLSearchParams(currentUrl), 'surfaceMin', 0),
     getNumberParam(new URLSearchParams(currentUrl), 'surfaceMax', SURFACE_MAX),
   ]);
+  // Saisie manuelle (texte formaté avec séparateur de milliers).
+  const [priceMinText, setPriceMinText] = useState('');
+  const [priceMaxText, setPriceMaxText] = useState('');
+  const [surfaceMinText, setSurfaceMinText] = useState('');
+  const [surfaceMaxText, setSurfaceMaxText] = useState('');
   const [showMore, setShowMore] = useState(false);
 
   const isFirstRender = useRef(true);
@@ -126,6 +142,16 @@ export function PropertiesFilters({
     setFilters(urlFilters);
     setPriceRange([urlFilters.priceMin ?? 0, urlFilters.priceMax ?? PRICE_MAX]);
     setSurfaceRange([urlFilters.surfaceMin ?? 0, urlFilters.surfaceMax ?? SURFACE_MAX]);
+    setPriceMinText(urlFilters.priceMin && urlFilters.priceMin > 0 ? fmt(urlFilters.priceMin) : '');
+    setPriceMaxText(
+      urlFilters.priceMax && urlFilters.priceMax < PRICE_MAX ? fmt(urlFilters.priceMax) : '',
+    );
+    setSurfaceMinText(
+      urlFilters.surfaceMin && urlFilters.surfaceMin > 0 ? fmt(urlFilters.surfaceMin) : '',
+    );
+    setSurfaceMaxText(
+      urlFilters.surfaceMax && urlFilters.surfaceMax < SURFACE_MAX ? fmt(urlFilters.surfaceMax) : '',
+    );
   }, [currentUrl, defaultTransactionType, defaultType]);
 
   // Met à jour l'URL après une modification réelle des filtres.
@@ -167,6 +193,10 @@ export function PropertiesFilters({
     setFilters({ page: 1, limit: 12, sortBy: 'createdAt', sortOrder: 'desc' });
     setPriceRange([0, PRICE_MAX]);
     setSurfaceRange([0, SURFACE_MAX]);
+    setPriceMinText('');
+    setPriceMaxText('');
+    setSurfaceMinText('');
+    setSurfaceMaxText('');
   };
 
   const updateFilter = (key: keyof PropertyFilters, value: string | number | undefined) => {
@@ -186,12 +216,63 @@ export function PropertiesFilters({
     const [min, max] = value as [number, number];
     setPriceRange([min, max]);
     setFilters((prev) => ({ ...prev, priceMin: min, priceMax: max, page: 1 }));
+    setPriceMinText(min > 0 ? fmt(min) : '');
+    setPriceMaxText(max < PRICE_MAX ? fmt(max) : '');
   };
 
   const handleSurfaceChange = (value: number[]) => {
     const [min, max] = value as [number, number];
     setSurfaceRange([min, max]);
     setFilters((prev) => ({ ...prev, surfaceMin: min, surfaceMax: max, page: 1 }));
+    setSurfaceMinText(min > 0 ? fmt(min) : '');
+    setSurfaceMaxText(max < SURFACE_MAX ? fmt(max) : '');
+  };
+
+  // Saisie manuelle : min modifié (ne doit jamais dépasser max).
+  const handlePriceMinInput = (raw: string) => {
+    setPriceMinText(raw);
+    const min = toPositiveInt(raw, 0);
+    const max = Math.max(min, priceRange[1]);
+    setPriceRange([min, max]);
+    setFilters((prev) => ({ ...prev, priceMin: min, priceMax: max, page: 1 }));
+    if (min > priceRange[1]) setPriceMaxText(fmt(max));
+  };
+
+  // Saisie manuelle : max modifié (ne doit jamais être < min).
+  const handlePriceMaxInput = (raw: string) => {
+    setPriceMaxText(raw);
+    const max = toPositiveInt(raw, PRICE_MAX);
+    const min = Math.min(priceRange[0], max);
+    setPriceRange([min, max]);
+    setFilters((prev) => ({ ...prev, priceMin: min, priceMax: max, page: 1 }));
+    if (max < priceRange[0]) setPriceMinText(fmt(min));
+  };
+
+  const handleSurfaceMinInput = (raw: string) => {
+    setSurfaceMinText(raw);
+    const min = toPositiveInt(raw, 0);
+    const max = Math.max(min, surfaceRange[1]);
+    setSurfaceRange([min, max]);
+    setFilters((prev) => ({ ...prev, surfaceMin: min, surfaceMax: max, page: 1 }));
+    if (min > surfaceRange[1]) setSurfaceMaxText(fmt(max));
+  };
+
+  const handleSurfaceMaxInput = (raw: string) => {
+    setSurfaceMaxText(raw);
+    const max = toPositiveInt(raw, SURFACE_MAX);
+    const min = Math.min(surfaceRange[0], max);
+    setSurfaceRange([min, max]);
+    setFilters((prev) => ({ ...prev, surfaceMin: min, surfaceMax: max, page: 1 }));
+    if (max < surfaceRange[0]) setSurfaceMinText(fmt(min));
+  };
+
+  // Au blur, on reformate la saisie avec séparateur de milliers.
+  const formatOnBlur = (
+    raw: string,
+    setText: (v: string) => void,
+  ) => {
+    const digits = digitsOnly(raw);
+    setText(digits === '' ? '' : fmt(parseInt(digits, 10)));
   };
 
   const delegations = filters.city ? getDelegations(filters.city) : [];
@@ -380,6 +461,37 @@ export function PropertiesFilters({
                 {fmt(priceRange[0])} – {fmt(priceRange[1])} DT
               </span>
             </div>
+
+            {/* Saisie manuelle */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="relative">
+                <Input
+                  inputMode="numeric"
+                  placeholder="Min"
+                  value={priceMinText}
+                  onChange={(e) => handlePriceMinInput(e.target.value)}
+                  onBlur={() => formatOnBlur(priceMinText, setPriceMinText)}
+                  className="h-10 rounded-xl border-slate-200 pr-9 shadow-none transition focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                  DT
+                </span>
+              </div>
+              <div className="relative">
+                <Input
+                  inputMode="numeric"
+                  placeholder="Max"
+                  value={priceMaxText}
+                  onChange={(e) => handlePriceMaxInput(e.target.value)}
+                  onBlur={() => formatOnBlur(priceMaxText, setPriceMaxText)}
+                  className="h-10 rounded-xl border-slate-200 pr-9 shadow-none transition focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                  DT
+                </span>
+              </div>
+            </div>
+
             <Slider
               className="mt-4"
               min={0}
@@ -401,6 +513,37 @@ export function PropertiesFilters({
                 {surfaceRange[0]} – {surfaceRange[1]} m²
               </span>
             </div>
+
+            {/* Saisie manuelle */}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div className="relative">
+                <Input
+                  inputMode="numeric"
+                  placeholder="Min"
+                  value={surfaceMinText}
+                  onChange={(e) => handleSurfaceMinInput(e.target.value)}
+                  onBlur={() => formatOnBlur(surfaceMinText, setSurfaceMinText)}
+                  className="h-10 rounded-xl border-slate-200 pr-9 shadow-none transition focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                  m²
+                </span>
+              </div>
+              <div className="relative">
+                <Input
+                  inputMode="numeric"
+                  placeholder="Max"
+                  value={surfaceMaxText}
+                  onChange={(e) => handleSurfaceMaxInput(e.target.value)}
+                  onBlur={() => formatOnBlur(surfaceMaxText, setSurfaceMaxText)}
+                  className="h-10 rounded-xl border-slate-200 pr-9 shadow-none transition focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500/40"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">
+                  m²
+                </span>
+              </div>
+            </div>
+
             <Slider
               className="mt-4"
               min={0}
@@ -411,7 +554,7 @@ export function PropertiesFilters({
             />
             <div className="mt-2 flex justify-between text-xs text-slate-500">
               <span>0 m²</span>
-              <span>{SURFACE_MAX} m²</span>
+              <span>{fmt(SURFACE_MAX)} m²</span>
             </div>
           </div>
         </div>
