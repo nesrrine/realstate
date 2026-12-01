@@ -135,16 +135,15 @@ export function TransactionsTable({
     <div className="overflow-x-auto">
       <Table>
         <TableHeader>
-          <TableRow>
+          <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead>Bien</TableHead>
             <TableHead>Client</TableHead>
-            <TableHead>Agent terrain</TableHead>
-            <TableHead>Agent bureau</TableHead>
+            <TableHead>Agents</TableHead>
             <TableHead>Type</TableHead>
-            <TableHead>Montant</TableHead>
+            <TableHead className="text-right">Montant</TableHead>
             <TableHead>Statut</TableHead>
             <TableHead>Date</TableHead>
-            <TableHead>Commission</TableHead>
+            <TableHead className="text-right">Commission</TableHead>
             {(canManage || canDelete) && (
               <TableHead className="text-right">Actions</TableHead>
             )}
@@ -153,14 +152,18 @@ export function TransactionsTable({
 
         <TableBody>
           {items.map((tx) => (
-            <TableRow key={tx.id}>
+            <TableRow key={tx.id} className="transition-colors hover:bg-muted/50">
               <TableCell>
                 <Link
                   href={`/crm/transactions/${tx.id}`}
-                  className="font-medium hover:underline"
+                  className="font-medium hover:text-primary hover:underline"
                 >
                   {tx.property?.title ?? tx.propertyId}
-                  {tx.property?.city ? ` (${tx.property.city})` : ''}
+                  {tx.property?.city ? (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {tx.property.city}
+                    </span>
+                  ) : null}
                 </Link>
               </TableCell>
 
@@ -171,18 +174,25 @@ export function TransactionsTable({
               </TableCell>
 
               <TableCell className="text-sm">
-                {tx.fieldAgent?.user ? fullName(tx.fieldAgent.user) : '—'}
-              </TableCell>
-
-              <TableCell className="text-sm">
-                {tx.officeAgent?.user ? fullName(tx.officeAgent.user) : '—'}
+                <div className="flex flex-col gap-0.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                    <span className="text-muted-foreground">Terrain :</span>
+                    {tx.fieldAgent?.user ? fullName(tx.fieldAgent.user) : '—'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
+                    <span className="text-muted-foreground">Bureau :</span>
+                    {tx.officeAgent?.user ? fullName(tx.officeAgent.user) : '—'}
+                  </span>
+                </div>
               </TableCell>
 
               <TableCell>
                 <TransactionTypeBadge type={tx.type} />
               </TableCell>
 
-              <TableCell className="whitespace-nowrap">
+              <TableCell className="whitespace-nowrap text-right font-semibold tabular-nums">
                 {formatAmount(tx.amount)}
               </TableCell>
 
@@ -190,13 +200,13 @@ export function TransactionsTable({
                 <TransactionStatusBadge status={tx.status} />
               </TableCell>
 
-              <TableCell className="text-sm">
+              <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                 {tx.date
                   ? new Date(tx.date).toLocaleDateString('fr-FR')
                   : '—'}
               </TableCell>
 
-              <TableCell className="text-sm">
+              <TableCell className="whitespace-nowrap text-right text-sm tabular-nums">
                 {tx.commission ? formatAmount(tx.commission.amount) : '—'}
               </TableCell>
 

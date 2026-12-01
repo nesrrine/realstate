@@ -38,6 +38,12 @@ import {
 
 const DEFAULT_LIMIT = 20;
 
+function formatDT(value: number | string): string {
+  const n = typeof value === 'string' ? parseFloat(value) : value;
+  if (Number.isNaN(n)) return '—';
+  return new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 0 }).format(n);
+}
+
 export default function TransactionsPage() {
   const { user } = useAuth();
 
@@ -104,6 +110,23 @@ export default function TransactionsPage() {
   const meta = txData?.meta;
   const total = meta?.total ?? rows.length;
 
+  // Résumé de la page courante (plus logique qu'un CA global).
+  const active = rows.filter((t) => t.status !== 'CANCELLED');
+  const sumAmount = active.reduce((s, t) => s + (parseFloat(String(t.amount)) || 0), 0);
+  const sumCommission = active.reduce(
+    (s, t) => s + (t.commission ? parseFloat(String(t.commission.amount)) || 0 : 0),
+    0,
+  );
+  const completed = rows.filter((t) => t.status === 'COMPLETED').length;
+  const completionRate = rows.length > 0 ? Math.round((completed / rows.length) * 100) : 0;
+
+  const kpis = [
+    { label: 'Transactions', value: formatDT(total), hint: `${rows.length} sur cette page` },
+    { label: 'Montant total', value: `${formatDT(sumAmount)} DT`, hint: 'hors annulées' },
+    { label: 'Commissions', value: `${formatDT(sumCommission)} DT`, hint: 'sur la page' },
+    { label: 'Taux de complétion', value: `${completionRate}%`, hint: `${completed} terminées` },
+  ];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -124,6 +147,19 @@ export default function TransactionsPage() {
           </div>
         }
       />
+
+      {/* Résumé */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((k) => (
+          <Card key={k.label} className="rounded-2xl border shadow-sm">
+            <CardContent className="p-5">
+              <p className="text-sm text-muted-foreground">{k.label}</p>
+              <p className="mt-1 text-2xl font-bold tracking-tight">{k.value}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{k.hint}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
       {/* Filtres */}
       <Card>
