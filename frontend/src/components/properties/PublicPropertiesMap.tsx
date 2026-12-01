@@ -50,45 +50,67 @@ export function PublicPropertiesMap() {
     [data],
   );
 
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
-          <MapIcon className="h-5 w-5" />
-        </span>
-        <div>
-          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
-            Tous nos biens par zone
-          </h2>
-          <p className="text-sm text-slate-500">
-            Localisation de l&apos;ensemble de nos biens, regroupés par ville et quartier.
-          </p>
-        </div>
-      </div>
+  const zoneCount = new Set(
+    properties.map((p) => (p.district ? `${p.city} · ${p.district}` : p.city)),
+  ).size;
 
-      <div className="mt-6">
-        {isLoading ? (
-          <div
-            className="flex items-center justify-center rounded-xl bg-muted"
-            style={{ height: '520px' }}
-          >
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+  return (
+    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-blue-50/40 shadow-sm">
+      {/* Barre d'accent */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-teal-500" />
+
+      <div className="p-6 sm:p-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+              <MapIcon className="h-6 w-6" />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                Tous nos biens par zone
+              </h2>
+              <p className="text-sm text-slate-500">
+                Localisation approximative de nos biens, regroupés par ville et quartier.
+              </p>
+            </div>
           </div>
-        ) : properties.length === 0 ? (
-          <div
-            className="flex items-center justify-center rounded-xl bg-muted text-sm text-muted-foreground"
-            style={{ height: '520px' }}
-          >
-            Aucun bien géolocalisé pour le moment.
-          </div>
-        ) : (
-          <MultiPropertyMapDynamic
-            properties={properties}
-            height="520px"
-            linkBase="/biens"
-            approximate
-          />
-        )}
+
+          {!isLoading && properties.length > 0 && (
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-700 ring-1 ring-blue-100">
+                {properties.length} bien{properties.length > 1 ? 's' : ''}
+              </span>
+              <span className="rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 ring-1 ring-indigo-100">
+                {zoneCount} zone{zoneCount > 1 ? 's' : ''}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-slate-200">
+          {isLoading ? (
+            <div
+              className="flex items-center justify-center bg-muted"
+              style={{ height: '560px' }}
+            >
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            </div>
+          ) : properties.length === 0 ? (
+            <div
+              className="flex items-center justify-center bg-muted text-sm text-muted-foreground"
+              style={{ height: '560px' }}
+            >
+              Aucun bien géolocalisé pour le moment.
+            </div>
+          ) : (
+            <MultiPropertyMapDynamic
+              properties={properties}
+              height="560px"
+              linkBase="/biens"
+              approximate
+            />
+          )}
+        </div>
       </div>
     </section>
   );
