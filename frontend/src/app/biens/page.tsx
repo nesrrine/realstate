@@ -10,26 +10,17 @@ export const metadata: Metadata = {
     'Appartements, villas, terrains, locaux commerciaux et fonds de commerce en vente et location. Filtrez par type, prix, surface et ville.',
 };
 
-/* ───────── Squelettes ───────── */
+/* ───────── Squelettes de chargement ───────── */
 
 function FiltersSkeleton() {
-  return <div className="h-14 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
+  return <div className="h-24 animate-pulse rounded-2xl bg-slate-100" aria-hidden />;
 }
 
 function ListSkeleton() {
   return (
-    <div
-      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-      aria-hidden
-    >
-      {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
-          <div className="aspect-[4/3] animate-pulse bg-slate-100" />
-          <div className="space-y-3 p-4">
-            <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
-            <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
-          </div>
-        </div>
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-slate-100" />
       ))}
     </div>
   );
@@ -39,51 +30,36 @@ function ListSkeleton() {
 
 export default function BiensPage() {
   return (
-    <main className="bg-slate-50">
-      {/* ── Hero : titre + recherche IA ── */}
-      <section className="relative overflow-hidden bg-slate-900">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{
-            background:
-              'radial-gradient(60rem 24rem at 85% -10%, rgba(37,99,235,.55), transparent 60%), radial-gradient(40rem 20rem at 0% 120%, rgba(56,189,248,.25), transparent 60%)',
-          }}
-          aria-hidden
-        />
-        <div className="container relative mx-auto px-4 pb-24 pt-12 sm:px-6 sm:pb-28 sm:pt-16">
-          <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            Trouvez le bien qui vous ressemble
+    <section className="py-16 sm:py-20">
+      <div className="container mx-auto px-4 sm:px-6">
+        {/* En-tête (même style que « Biens à la une ») */}
+        <header>
+          <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+            Portefeuille
+          </span>
+          <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+            Tous nos biens
           </h1>
-          <p className="mt-3 max-w-xl text-base text-slate-300 sm:text-lg">
-            Appartements, villas, terrains et locaux en vente et location à Tunis, l’Ariana et
-            ailleurs.
+          <p className="mt-2 text-slate-600">
+            Découvrez notre sélection de biens immobiliers en vente et location.
           </p>
+        </header>
 
-          <div className="mt-8 max-w-3xl rounded-2xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur">
-            <div className="rounded-xl bg-white p-2 shadow-lg">
-              <AiSearchBar />
-            </div>
-          </div>
+        {/* Recherche IA + filtres : une seule carte, toujours visible */}
+        <div className="mt-8 space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 sm:p-6">
+          <AiSearchBar />
+          <Suspense fallback={<FiltersSkeleton />}>
+            <PropertiesFilters />
+          </Suspense>
         </div>
-      </section>
 
-      {/* ── Filtres : barre flottante qui chevauche le hero, collante au scroll ── */}
-      <div className="sticky top-0 z-30 -mt-10 px-4 sm:px-6">
-        <div className="container mx-auto">
-          <div className="rounded-2xl bg-white/95 p-3 shadow-xl shadow-slate-900/10 ring-1 ring-slate-200 backdrop-blur sm:p-4">
-            <Suspense fallback={<FiltersSkeleton />}>
-              <PropertiesFilters />
-            </Suspense>
-          </div>
+        {/* Liste pleine largeur : 1 / 2 / 3 colonnes comme l'accueil */}
+        <div className="mt-10">
+          <Suspense fallback={<ListSkeleton />}>
+            <PropertiesList />
+          </Suspense>
         </div>
       </div>
-
-      {/* ── Liste : 1 / 2 / 3 / 4 colonnes ── */}
-      <section className="container mx-auto px-4 pb-20 pt-10 sm:px-6">
-        <Suspense fallback={<ListSkeleton />}>
-          <PropertiesList />
-        </Suspense>
-      </section>
-    </main>
+    </section>
   );
 }
