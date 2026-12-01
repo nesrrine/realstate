@@ -109,25 +109,34 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                   <TableHead>Partie</TableHead>
                   <TableHead className="text-right">Prévu</TableHead>
                   <TableHead className="text-right">Encaissé</TableHead>
+                  <TableHead className="text-right">Reste</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {allSteps.map((st) => (
-                  <TableRow key={st.id}>
-                    <TableCell className="font-medium">
-                      {STEP_LABELS[st.stepType] ?? st.stepType}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {PARTY_LABELS[st.party] ?? "Les deux"}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatTND(st.plannedAmount)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatTND(st.paidAmount)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {allSteps.map((st) => {
+                  const planned = Number(st.plannedAmount ?? 0);
+                  const paid = Number(st.paidAmount ?? 0);
+                  const remaining = Math.max(0, planned - paid);
+                  return (
+                    <TableRow key={st.id}>
+                      <TableCell className="font-medium">
+                        {STEP_LABELS[st.stepType] ?? st.stepType}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {PARTY_LABELS[st.party] ?? "Les deux"}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatTND(st.plannedAmount)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatTND(st.paidAmount)}
+                      </TableCell>
+                      <TableCell className="text-right font-medium tabular-nums text-amber-600">
+                        {formatTND(remaining)}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
                 <TableRow className="bg-muted/40 font-semibold">
                   <TableCell colSpan={2}>Total</TableCell>
                   <TableCell className="text-right tabular-nums">
@@ -135,6 +144,9 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatTND(totalCollected)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-amber-600">
+                    {formatTND(Math.max(0, totalPlanned - totalCollected))}
                   </TableCell>
                 </TableRow>
               </TableBody>
