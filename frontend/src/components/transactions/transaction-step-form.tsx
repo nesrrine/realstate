@@ -97,6 +97,7 @@ export function TransactionStepFormDialog({
       queryClient.invalidateQueries({
         queryKey: ["transaction", transactionId],
       });
+      queryClient.invalidateQueries({ queryKey: ["commissions"] });
       onSuccess?.();
       onClose();
     },
