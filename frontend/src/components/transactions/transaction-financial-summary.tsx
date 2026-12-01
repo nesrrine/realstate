@@ -125,7 +125,8 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                 {allSteps.map((st) => {
                   const planned = Number(st.plannedAmount ?? 0);
                   const paid = collectedAmount(st);
-                  const remaining = Math.max(0, planned - paid);
+                  // Reste par étape = commission totale - montant saisi de l'étape.
+                  const remaining = Math.max(0, totalCommission - planned);
                   return (
                     <TableRow key={st.id}>
                       <TableCell className="font-medium">
@@ -160,7 +161,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                     {formatTND(totalCollected)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-amber-600">
-                    {formatTND(Math.max(0, totalPlanned - totalCollected))}
+                    {formatTND(Math.max(0, totalCommission - totalPlanned))}
                   </TableCell>
                 </TableRow>
               </TableBody>
