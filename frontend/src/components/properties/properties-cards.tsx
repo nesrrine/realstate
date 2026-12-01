@@ -37,7 +37,7 @@ export function PropertiesCards({ items, busyId, onTogglePublish, onDelete, canE
           <Card key={p.id} className={`overflow-hidden p-0 transition-all hover:shadow-lg hover:border-slate-300 ${busy ? 'opacity-60' : ''}`}>
             {/* Photo */}
             <div className="relative aspect-video bg-muted">
-              <Link href={`/crm/properties/${p.id}/edit`} className="block h-full w-full">
+              <Link href={`/crm/properties/${p.id}`} className="block h-full w-full">
                 {cover ? (
                   <Image
                     src={cover.url}
@@ -113,7 +113,7 @@ export function PropertiesCards({ items, busyId, onTogglePublish, onDelete, canE
             {/* Contenu */}
             <div className="space-y-3 p-4">
               <div>
-                <Link href={`/crm/properties/${p.id}/edit`} className="line-clamp-1 font-semibold hover:underline flex items-center gap-2">
+                <Link href={`/crm/properties/${p.id}`} className="line-clamp-1 font-semibold hover:underline flex items-center gap-2">
                   <span className="truncate">{p.title}</span>
                   <span className="text-sm font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded whitespace-nowrap shrink-0">
                     {p.reference || p.id.slice(0, 8)}

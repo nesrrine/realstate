@@ -97,7 +97,7 @@ function PropertiesTableInner({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <Link href={editable ? `/crm/properties/${p.id}/edit` : `/crm/properties/${p.id}`}
+                    <Link href={`/crm/properties/${p.id}`}
                       className="line-clamp-1 font-medium hover:underline">
                       {p.title}
                     </Link>
