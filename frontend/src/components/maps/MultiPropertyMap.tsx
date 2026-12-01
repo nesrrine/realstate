@@ -150,10 +150,11 @@ export function MultiPropertyMap({
         {properties.map((property) => {
           const key = zoneKey(property);
           const color = colorByZone.get(key) ?? ZONE_COLORS[0];
+          const pos = displayPosition(property, approximate);
           return (
             <Marker
               key={property.id}
-              position={displayPosition(property, approximate)}
+              position={pos}
               icon={zoneIcon(color)}
             >
               <Popup>
@@ -182,11 +183,7 @@ export function MultiPropertyMap({
                     {property.transactionType === 'RENTAL' ? '/mois' : ''}
                   </p>
                   <a
-                    href={
-                      approximate
-                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.city)}`
-                        : `https://www.google.com/maps?q=${property.latitude},${property.longitude}`
-                    }
+                    href={`https://www.google.com/maps?q=${pos[0]},${pos[1]}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-xs text-blue-600 hover:underline font-medium"
@@ -195,7 +192,7 @@ export function MultiPropertyMap({
                     <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M10 0C6.134 0 3 3.134 3 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5c-1.381 0-2.5-1.119-2.5-2.5S8.619 4.5 10 4.5s2.5 1.119 2.5 2.5S11.381 9.5 10 9.5z"/>
                     </svg>
-                    {approximate ? 'Voir la ville' : 'Ouvrir dans Google Maps'}
+                    Ouvrir dans Google Maps
                   </a>
                 </div>
               </Popup>
