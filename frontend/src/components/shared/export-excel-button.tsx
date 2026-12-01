@@ -7,6 +7,7 @@ import apiClient from '@/lib/api-client';
 import { downloadBlob } from '@/utils/download';
 import { getErrorMessage } from '@/lib/errors';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/providers/AuthProvider';
 
 export type ExportType = 'visites' | 'clients' | 'biens' | 'frais' | 'transactions';
 
@@ -21,7 +22,11 @@ interface Props {
 
 /** Télécharge un fichier Excel généré par l'API (mêmes droits que l'écran). */
 export function ExportExcelButton({ type, from, to, label = 'Exporter Excel', size = 'default' }: Props) {
+  const { isManager, isAdmin } = useAuth();
   const [loading, setLoading] = useState(false);
+
+  // Export Excel réservé au gérant (et admin) : masqué pour les agents.
+  if (!isManager && !isAdmin) return null;
 
   const download = async () => {
     setLoading(true);
