@@ -31,11 +31,12 @@ const baseNavigation = [
   { name: 'Propriétaires', href: '/crm/owners', icon: KeyRound },
   { name: 'Leads', href: '/crm/leads', icon: UserPlus },
   { name: 'Visites', href: '/crm/visits', icon: Calendar },
-  { name: 'Transactions', href: '/crm/transactions', icon: FileText },
   { name: 'Commissions', href: '/crm/commissions', icon: DollarSign },
 ];
 
-const adminNavigation = [
+// Transactions et Agents : gérant / admin uniquement
+const managerNavigation = [
+  { name: 'Transactions', href: '/crm/transactions', icon: FileText },
   { name: 'Agents', href: '/crm/agents', icon: UserCircle },
 ];
 
@@ -60,7 +61,7 @@ export function Sidebar({ className }: { className?: string } = {}) {
 
   const navigation = [
     ...((isManager || isAdmin)
-      ? [...baseNavigation.slice(0, 4), ...adminNavigation, ...baseNavigation.slice(4)]
+      ? [...baseNavigation.slice(0, 4), ...managerNavigation, ...baseNavigation.slice(4)]
       : baseNavigation),
     ...(showCash ? [{ name: 'Frais & dépenses', href: '/crm/cash', icon: Wallet }] : []),
   ];

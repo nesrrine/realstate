@@ -127,6 +127,57 @@ export default function TransactionsPage() {
     { label: 'Taux de complétion', value: `${completionRate}%`, hint: `${completed} terminées` },
   ];
 
+  // Agent : uniquement la liste des noms des transactions qui le concernent.
+  if (!canManage) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Transactions"
+          description="Les transactions qui vous concernent"
+        />
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <FileText className="h-5 w-5" />
+              Liste ({total})
+            </CardTitle>
+          </CardHeader>
+
+          <CardContent>
+            {isLoading ? (
+              <TransactionsTableSkeleton />
+            ) : isError ? (
+              <div className="flex flex-col items-center gap-4 py-8">
+                <p className="text-sm text-destructive">{getErrorMessage(error)}</p>
+                <Button variant="outline" onClick={() => refetch()}>
+                  Réessayer
+                </Button>
+              </div>
+            ) : rows.length === 0 ? (
+              <EmptyState
+                icon={FileText}
+                title="Aucune transaction trouvée"
+                description="Aucune transaction ne vous est rattachée pour le moment."
+              />
+            ) : (
+              <ul className="divide-y divide-border">
+                {rows.map((tx) => (
+                  <li
+                    key={tx.id}
+                    className="flex items-center justify-between gap-3 py-3 text-sm font-medium"
+                  >
+                    <span>{tx.property?.title ?? tx.propertyId}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader

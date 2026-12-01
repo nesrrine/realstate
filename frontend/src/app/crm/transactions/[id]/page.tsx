@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { TransactionTimeline } from "@/components/transactions/transaction-timeline";
 import { TransactionFinancialSummary } from "@/components/transactions/transaction-financial-summary";
 import { TransactionPaymentFormDialog } from "@/components/transactions/transaction-payment-form";
+import { useAuth } from "@/providers/AuthProvider";
 
 function formatDt(value: number | string) {
   const n = typeof value === "string" ? parseFloat(value) : value;
@@ -62,6 +63,13 @@ export default function TransactionDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const { isAgent } = useAuth();
+
+  // Les agents ne peuvent pas ouvrir le détail d'une transaction.
+  useEffect(() => {
+    if (isAgent) router.replace("/crm/transactions");
+  }, [isAgent, router]);
 
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [docDialogOpen, setDocDialogOpen] = useState(false);
@@ -76,7 +84,7 @@ export default function TransactionDetailPage() {
   } = useQuery({
     queryKey: ['transaction-documents', id],
     queryFn: () => transactionDocumentsService.getAllByTransaction(id),
-    enabled: !!id,
+    enabled: !!id && !isAgent,
   });
 
   const uploadMutation = useMutation({
@@ -112,7 +120,7 @@ export default function TransactionDetailPage() {
   } = useQuery({
     queryKey: ["transaction", id],
     queryFn: () => transactionsService.getById(id),
-    enabled: !!id,
+    enabled: !!id && !isAgent,
   });
 
   const {
@@ -121,10 +129,12 @@ export default function TransactionDetailPage() {
     queryKey: ["transaction-steps", id],
     queryFn: () =>
       transactionStepsService.getAll({ transactionId: id, limit: 100 }),
-    enabled: !!id,
+    enabled: !!id && !isAgent,
   });
 
   const steps = stepsData?.data ?? [];
+
+  if (isAgent) return null;
 
   if (isLoading) {
     return <p className="text-muted-foreground">Chargement…</p>;

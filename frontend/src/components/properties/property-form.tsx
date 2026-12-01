@@ -38,7 +38,7 @@ import {
   type TitleType,
 } from "@/services/properties.service";
 import type { DocumentFile } from "./property-documents-manager";
-import { ownersService } from "@/services/owners.service";
+import { ownersService, type OwnerOption } from "@/services/owners.service";
 import { agentsService } from "@/services/agents.service";
 import { queryKeys } from "@/lib/query-keys";
 import { getErrorMessage } from "@/lib/errors";
@@ -442,6 +442,8 @@ export function PropertyForm({ mode, property }: Props) {
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [pendingDocuments, setPendingDocuments] = useState<DocumentFile[]>([]);
   const [isOwnerModalOpen, setIsOwnerModalOpen] = useState(false);
+  // Propriétaire créé à la volée (l'agent sans accès ne peut pas recharger la liste).
+  const [createdOwner, setCreatedOwner] = useState<OwnerOption | null>(null);
   // Publication automatique : après la création et l'upload des photos,
   // publier le bien sur le site et copier le lien de partage.
   const [autoPublish, setAutoPublish] = useState(false);
@@ -463,6 +465,7 @@ export function PropertyForm({ mode, property }: Props) {
   const { data: owners = [], refetch: refetchOwners } = useQuery({
     queryKey: queryKeys.owners.options,
     queryFn: ownersService.getOptions,
+    retry: false,
     staleTime: 0,
     refetchOnMount: "always",
   });
@@ -474,11 +477,14 @@ export function PropertyForm({ mode, property }: Props) {
     staleTime: 5 * 60_000,
   });
 
-  const handleOwnerCreated = async (newOwnerId: string) => {
+  const handleOwnerCreated = async (newOwner: OwnerOption) => {
+    const newOwnerId = newOwner?.id;
     if (!newOwnerId) {
       toast.error("Le propriétaire a été créé mais son identifiant est introuvable");
       return;
     }
+    // Garde le propriétaire créé en local (utile si la liste ne peut pas être rechargée).
+    setCreatedOwner(newOwner);
     await refetchOwners();
     setValue("ownerId", String(newOwnerId), { shouldValidate: true });
     toast.success("Propriétaire créé et sélectionné");
@@ -488,6 +494,14 @@ export function PropertyForm({ mode, property }: Props) {
     value: String(o.id),
     label: `${fullName(o)}${o.phone ? ` · ${o.phone}` : ""}`,
   }));
+
+  // Ajoute le propriétaire créé à la volée s'il n'est pas dans la liste chargée.
+  if (createdOwner && !ownerOptions.some((o) => o.value === String(createdOwner.id))) {
+    ownerOptions.unshift({
+      value: String(createdOwner.id),
+      label: `${fullName(createdOwner)}${createdOwner.phone ? ` · ${createdOwner.phone}` : ""}`,
+    });
+  }
 
   if (
     property?.owner &&
@@ -1437,7 +1451,7 @@ export function PropertyForm({ mode, property }: Props) {
         open={isOwnerModalOpen}
         onOpenChange={setIsOwnerModalOpen}
         onSuccess={(newOwner) => {
-          handleOwnerCreated(newOwner.id);
+          handleOwnerCreated(newOwner);
           setIsOwnerModalOpen(false);
         }}
       />

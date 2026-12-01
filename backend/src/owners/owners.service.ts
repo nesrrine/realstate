@@ -107,8 +107,9 @@ export class OwnersService {
   }
 
   // ── CREATE ──────────────────────────────────────────────────────
-  async create(dto: CreateOwnerDto, user: any) {
-    await this.assertAccess(user);
+  // Un agent peut créer un propriétaire (ajout rapide depuis un bien)
+  // même sans accès complet aux propriétaires.
+  async create(dto: CreateOwnerDto, _user: any) {
     if (dto.email) {
       const exists = await this.prisma.owner.findUnique({ where: { email: dto.email } });
       if (exists) throw new ConflictException(`Email ${dto.email} already registered`);
