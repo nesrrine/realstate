@@ -75,9 +75,17 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
   // Taux de commission (acheteur + vendeur) appliqué aux montants des étapes.
   const rate = tx.commission ? Number(tx.commission.commissionRate ?? 0) : 0;
 
-  // Commission générée par chaque étape = montant réellement encaissé × taux.
+  // Montant réellement encaissé pour une étape :
+  // - étape TERMINÉE -> paidAmount, sinon plannedAmount (l'étape est soldée) ;
+  // - sinon -> paidAmount seul (ce qui a été versé).
+  const collectedAmount = (st: (typeof allSteps)[number]) =>
+    st.status === "COMPLETED"
+      ? Number(st.paidAmount ?? st.plannedAmount ?? 0)
+      : Number(st.paidAmount ?? 0);
+
+  // Commission encaissée par étape = montant encaissé × taux.
   const stepCommission = (st: (typeof allSteps)[number]) =>
-    Number(st.paidAmount ?? 0) * rate;
+    collectedAmount(st) * rate;
 
   // Totaux calculés à partir des étapes (prévu vs réellement encaissé).
   const totalPlanned = allSteps.reduce(
@@ -85,7 +93,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
     0,
   );
   const totalCollected = allSteps.reduce(
-    (s, st) => s + Number(st.paidAmount ?? 0),
+    (s, st) => s + collectedAmount(st),
     0,
   );
 
@@ -127,12 +135,17 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
               <TableBody>
                 {allSteps.map((st) => {
                   const planned = Number(st.plannedAmount ?? 0);
-                  const paid = Number(st.paidAmount ?? 0);
+                  const paid = collectedAmount(st);
                   const remaining = Math.max(0, planned - paid);
                   return (
                     <TableRow key={st.id}>
                       <TableCell className="font-medium">
                         {STEP_LABELS[st.stepType] ?? st.stepType}
+                        {st.status === "COMPLETED" && (
+                          <span className="ml-2 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                            Terminée
+                          </span>
+                        )}
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {PARTY_LABELS[st.party] ?? "Les deux"}
@@ -141,7 +154,7 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
                         {formatTND(st.plannedAmount)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {formatTND(st.paidAmount)}
+                        {formatTND(paid)}
                       </TableCell>
                       <TableCell className="text-right font-medium tabular-nums text-primary">
                         {formatTND(stepCommission(st))}
