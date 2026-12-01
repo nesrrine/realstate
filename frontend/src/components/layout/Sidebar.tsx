@@ -31,12 +31,12 @@ const baseNavigation = [
   { name: 'Propriétaires', href: '/crm/owners', icon: KeyRound },
   { name: 'Leads', href: '/crm/leads', icon: UserPlus },
   { name: 'Visites', href: '/crm/visits', icon: Calendar },
+  { name: 'Transactions', href: '/crm/transactions', icon: FileText },
   { name: 'Commissions', href: '/crm/commissions', icon: DollarSign },
 ];
 
-// Transactions et Agents : gérant / admin uniquement
+// Agents : gérant / admin uniquement
 const managerNavigation = [
-  { name: 'Transactions', href: '/crm/transactions', icon: FileText },
   { name: 'Agents', href: '/crm/agents', icon: UserCircle },
 ];
 

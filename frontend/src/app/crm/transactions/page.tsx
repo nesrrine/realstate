@@ -165,9 +165,16 @@ export default function TransactionsPage() {
                 {rows.map((tx) => (
                   <li
                     key={tx.id}
-                    className="flex items-center justify-between gap-3 py-3 text-sm font-medium"
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
                   >
-                    <span>{tx.property?.title ?? tx.propertyId}</span>
+                    <span className="font-medium">
+                      {tx.property?.title ?? tx.propertyId}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {tx.client
+                        ? `${tx.client.firstName} ${tx.client.lastName}`
+                        : tx.clientId}
+                    </span>
                   </li>
                 ))}
               </ul>
