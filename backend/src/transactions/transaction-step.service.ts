@@ -13,10 +13,8 @@ import {
 import { TransactionStepFilterDto } from "./dto/transaction-step-filter.dto";
 import {
   TransactionStepStatus,
-  TransactionStepType,
   TransactionParty,
 } from "@prisma/client";
-import { calculateCommissionAmounts } from "../commissions/commission-calculator";
 
 const STEP_SELECT = {
   id: true,
@@ -103,14 +101,6 @@ export class TransactionStepService {
       },
       select: STEP_SELECT,
     });
-
-    // Acompte terminé → commission recalculée sur le reste à payer.
-    if (
-      created.stepType === TransactionStepType.ADVANCE &&
-      created.status === TransactionStepStatus.COMPLETED
-    ) {
-      await this.recalcCommissionForAdvance(dto.transactionId);
-    }
 
     return created;
   }
@@ -219,14 +209,6 @@ export class TransactionStepService {
       select: STEP_SELECT,
     });
 
-    // Acompte terminé → commission recalculée sur le reste à payer.
-    if (
-      updated.stepType === TransactionStepType.ADVANCE &&
-      updated.status === TransactionStepStatus.COMPLETED
-    ) {
-      await this.recalcCommissionForAdvance(updated.transactionId);
-    }
-
     return updated;
   }
 
@@ -244,64 +226,6 @@ export class TransactionStepService {
 
     await this.prisma.transactionStep.delete({ where: { id } });
     return { message: `Step ${id} deleted` };
-  }
-
-  /**
-   * Recalcule la commission sur le montant restant à payer lorsqu'un acompte (ADVANCE)
-   * est terminé : base = montant transaction − somme des acomptes versés.
-   */
-  private async recalcCommissionForAdvance(transactionId: string) {
-    const tx = await this.prisma.transaction.findUnique({
-      where: { id: transactionId },
-      select: {
-        amount: true,
-        commission: {
-          select: {
-            id: true,
-            buyerCommissionRate: true,
-            sellerCommissionRate: true,
-            fieldAgentShareRate: true,
-            officeAgentShareRate: true,
-          },
-        },
-      },
-    });
-    if (!tx?.commission) return;
-
-    const advanceSteps = await this.prisma.transactionStep.findMany({
-      where: {
-        transactionId,
-        stepType: TransactionStepType.ADVANCE,
-        status: TransactionStepStatus.COMPLETED,
-      },
-      select: { paidAmount: true, plannedAmount: true },
-    });
-    const advancePaid = advanceSteps.reduce(
-      (s, st) => s + Number(st.paidAmount ?? st.plannedAmount ?? 0),
-      0,
-    );
-    const remaining = Math.max(0, Number(tx.amount) - advancePaid);
-
-    const c = tx.commission;
-    const calculated = calculateCommissionAmounts(
-      remaining,
-      Number(c.buyerCommissionRate),
-      Number(c.sellerCommissionRate),
-      Number(c.fieldAgentShareRate),
-      Number(c.officeAgentShareRate),
-    );
-
-    await this.prisma.commission.update({
-      where: { id: c.id },
-      data: {
-        buyerAmount: calculated.buyerAmount,
-        sellerAmount: calculated.sellerAmount,
-        amount: calculated.amount,
-        agencyAmount: calculated.agencyAmount,
-        fieldAgentAmount: calculated.fieldAgentAmount,
-        officeAgentAmount: calculated.officeAgentAmount,
-      },
-    });
   }
 
   private async getAgentId(userId: string): Promise<string> {

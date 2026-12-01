@@ -1,10 +1,11 @@
 "use client";
 
-import { DollarSign, ArrowDown, TrendingDown, CheckCircle2 } from "lucide-react";
+import { DollarSign, ArrowDown, TrendingDown, CheckCircle2, Percent } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { transactionsService } from "@/services/transactions.service";
 import { transactionPaymentsService } from "@/services/transaction-payments.service";
+import { transactionStepsService } from "@/services/transaction-steps.service";
 import { useQuery } from "@tanstack/react-query";
 
 function formatTND(value: number | string | undefined | null): string {
@@ -36,7 +37,17 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
     enabled: !!transactionId,
   });
 
-  if (isLoading || paymentsLoading) {
+  const {
+    data: steps,
+    isLoading: stepsLoading,
+  } = useQuery({
+    queryKey: ["transaction-steps", transactionId],
+    queryFn: () =>
+      transactionStepsService.getAll({ transactionId, limit: 100 }),
+    enabled: !!transactionId,
+  });
+
+  if (isLoading || paymentsLoading || stepsLoading) {
     return (
       <Card>
         <CardContent className="py-8 text-center text-muted-foreground">
@@ -57,9 +68,16 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
     (s, p) => s + Number(p.amount),
     0,
   );
+
+  // Acomptes (ADVANCE) terminés : réduisent le reste à payer, sans modifier la commission.
+  const advancePaid = (steps?.data ?? [])
+    .filter((st) => st.stepType === "ADVANCE" && st.status === "COMPLETED")
+    .reduce((s, st) => s + Number(st.paidAmount ?? st.plannedAmount ?? 0), 0);
+
   const totalAmount = Number(tx.amount);
-  const remaining = Math.max(0, totalAmount - totalPaid);
-  const percent = totalAmount > 0 ? Math.min(100, (totalPaid / totalAmount) * 100) : 0;
+  const totalCommission = tx.commission ? Number(tx.commission.amount) : 0;
+  const remaining = Math.max(0, totalAmount - totalPaid - advancePaid);
+  const percent = totalAmount > 0 ? Math.min(100, ((totalPaid + advancePaid) / totalAmount) * 100) : 0;
 
   return (
     <Card>
@@ -76,9 +94,9 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
             <p className="font-semibold">{formatTND(totalAmount)}</p>
           </div>
           <div className="rounded-lg border p-3">
-            <p className="text-xs text-muted-foreground">Total encaissé</p>
-            <p className="font-semibold text-emerald-600">
-              {formatTND(totalPaid)}
+            <p className="text-xs text-muted-foreground">Commission totale</p>
+            <p className="font-semibold text-primary">
+              {formatTND(totalCommission)}
             </p>
           </div>
           <div className="rounded-lg border p-3">
@@ -110,7 +128,11 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
             <ArrowDown className="h-3 w-3" />
-            <span>Total versé : {formatTND(totalPaid)}</span>
+            <span>Total versé (paiements) : {formatTND(totalPaid)}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+            <Percent className="h-3 w-3" />
+            <span>Acomptes versés : {formatTND(advancePaid)}</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
             <TrendingDown className="h-3 w-3" />
