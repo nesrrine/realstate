@@ -21,6 +21,7 @@ import { transactionsService } from "@/services/transactions.service";
 import { transactionStepsService } from "@/services/transaction-steps.service";
 import { transactionDocumentsService } from "@/services/transaction-documents.service";
 import { fullName } from "@/lib/property-constants";
+import { getErrorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -37,7 +38,6 @@ import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, Dialog
 import { toast } from "sonner";
 import { TransactionTimeline } from "@/components/transactions/transaction-timeline";
 import { TransactionFinancialSummary } from "@/components/transactions/transaction-financial-summary";
-import { TransactionStepFormDialog } from "@/components/transactions/transaction-step-form";
 import { TransactionPaymentFormDialog } from "@/components/transactions/transaction-payment-form";
 
 function formatDt(value: number | string) {
@@ -63,7 +63,6 @@ export default function TransactionDetailPage() {
   const id = params.id as string;
   const queryClient = useQueryClient();
 
-  const [stepDialogOpen, setStepDialogOpen] = useState(false);
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [docDialogOpen, setDocDialogOpen] = useState(false);
   const [docTitle, setDocTitle] = useState('');
@@ -101,9 +100,7 @@ export default function TransactionDetailPage() {
       setDocFile(null);
     },
     onError: (err: unknown) => {
-      toast.error(
-        err instanceof Error ? err.message : "Erreur lors de l'upload",
-      );
+      toast.error(getErrorMessage(err));
     },
   });
 
@@ -333,20 +330,10 @@ export default function TransactionDetailPage() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setStepDialogOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" />
-              Ajouter une étape
-            </Button>
             <Button type="button" variant="outline" size="sm" disabled={steps.length === 0} onClick={() => setPaymentDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
               Ajouter un paiement
             </Button>
-            <TransactionStepFormDialog
-              transactionId={id}
-              open={stepDialogOpen}
-              onClose={() => setStepDialogOpen(false)}
-              onSuccess={() => setStepDialogOpen(false)}
-            />
             <TransactionPaymentFormDialog
               transactionId={id}
               steps={steps}
