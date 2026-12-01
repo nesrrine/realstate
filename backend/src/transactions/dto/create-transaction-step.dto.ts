@@ -2,13 +2,14 @@ import { z } from "zod";
 import {
   TransactionStepStatus,
   TransactionStepType,
+  TransactionParty,
   PaymentMethod,
-  TransactionPaymentStatus,
 } from "@prisma/client";
 
 export const CreateTransactionStepSchema = z.object({
   transactionId: z.string().min(1, "transactionId requis"),
   stepType: z.nativeEnum(TransactionStepType),
+  party: z.nativeEnum(TransactionParty).optional(),
   status: z.nativeEnum(TransactionStepStatus).optional(),
   plannedAmount: z.coerce.number().min(0).optional(),
   signingDate: z.string().datetime().optional(),
@@ -20,6 +21,7 @@ export const CreateTransactionStepSchema = z.object({
 });
 
 export const UpdateTransactionStepSchema = z.object({
+  party: z.nativeEnum(TransactionParty).optional(),
   status: z.nativeEnum(TransactionStepStatus).optional(),
   plannedAmount: z.coerce.number().min(0).optional(),
   signingDate: z.string().datetime().optional(),

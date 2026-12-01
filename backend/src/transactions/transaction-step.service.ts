@@ -15,6 +15,7 @@ import { TransactionStepFilterDto } from "./dto/transaction-step-filter.dto";
 import {
   TransactionStepStatus,
   TransactionStepType,
+  TransactionParty,
 } from "@prisma/client";
 import { calculateCommissionAmounts } from "../commissions/commission-calculator";
 
@@ -22,6 +23,7 @@ const STEP_SELECT = {
   id: true,
   transactionId: true,
   stepType: true,
+  party: true,
   status: true,
   plannedAmount: true,
   paidAmount: true,
@@ -100,6 +102,7 @@ export class TransactionStepService {
       data: {
         transactionId: dto.transactionId,
         stepType: dto.stepType,
+        party: dto.party ?? TransactionParty.BOTH,
         status: dto.status ?? TransactionStepStatus.PENDING,
         plannedAmount: dto.plannedAmount ?? null,
         signingDate: dto.signingDate ? new Date(dto.signingDate) : null,
@@ -208,6 +211,7 @@ export class TransactionStepService {
     }
 
     const data: any = {};
+    if (dto.party !== undefined) data.party = dto.party;
     if (dto.status !== undefined) data.status = dto.status;
     if (dto.plannedAmount !== undefined) data.plannedAmount = dto.plannedAmount;
     if (dto.signingDate !== undefined)

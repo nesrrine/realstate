@@ -27,6 +27,7 @@ import { toast } from "sonner";
 
 const schema = z.object({
   stepType: z.enum(["ADVANCE", "PROMISE", "FINAL_SALE"]),
+  party: z.enum(["BUYER", "SELLER", "BOTH"]),
   status: z.enum(["PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED"]),
   plannedAmount: z.coerce.number().min(0).optional(),
   signingDate: z.string().optional(),
@@ -68,6 +69,7 @@ export function TransactionStepFormDialog({
     resolver: zodResolver(schema),
     defaultValues: {
       stepType: (stepType ?? "ADVANCE") as FormValues["stepType"],
+      party: (stepType === "ADVANCE" || !stepType ? "BUYER" : "BOTH") as FormValues["party"],
       status: "PENDING",
       paymentMethod: "CASH",
     },
@@ -126,7 +128,14 @@ export function TransactionStepFormDialog({
               <Label>Type d&apos;étape</Label>
               <Select
                 value={selectedStepType ?? "ADVANCE"}
-                onValueChange={(val) => setValue("stepType", val as FormValues["stepType"])}
+                onValueChange={(val) => {
+                  setValue("stepType", val as FormValues["stepType"]);
+                  // Méthode logique : l'acompte est versé par l'acheteur, les autres étapes concernent les deux parties.
+                  setValue(
+                    "party",
+                    val === "ADVANCE" ? "BUYER" : "BOTH",
+                  );
+                }}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Choisir l'étape" />
@@ -144,6 +153,25 @@ export function TransactionStepFormDialog({
                   {errors.stepType.message}
                 </p>
               )}
+            </div>
+
+            <div className="space-y-2">
+              <Label>Partie concernée</Label>
+              <Select
+                value={watch("party") ?? "BOTH"}
+                onValueChange={(val) =>
+                  setValue("party", val as FormValues["party"])
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Partie" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="BUYER">Acheteur</SelectItem>
+                  <SelectItem value="SELLER">Vendeur</SelectItem>
+                  <SelectItem value="BOTH">Les deux</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">

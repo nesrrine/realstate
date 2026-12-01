@@ -4,6 +4,7 @@ import type { TransactionDocument } from "./transaction-documents.service";
 
 export type TransactionStepType = "ADVANCE" | "PROMISE" | "FINAL_SALE";
 export type TransactionStepStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type TransactionParty = "BUYER" | "SELLER" | "BOTH";
 export type PaymentMethod = "CASH" | "CHECK" | "BANK_TRANSFER" | "OTHER";
 export type TransactionPaymentStatus = "PENDING" | "VALIDATED" | "CANCELLED";
 
@@ -11,6 +12,7 @@ export interface TransactionStep {
   id: string;
   transactionId: string;
   stepType: TransactionStepType;
+  party: TransactionParty;
   status: TransactionStepStatus;
   plannedAmount?: number | null;
   paidAmount?: number | null;
@@ -30,6 +32,7 @@ export interface TransactionStep {
 export interface CreateTransactionStepDto {
   transactionId: string;
   stepType: TransactionStepType;
+  party?: TransactionParty;
   status?: TransactionStepStatus;
   plannedAmount?: number;
   signingDate?: string;
@@ -41,6 +44,7 @@ export interface CreateTransactionStepDto {
 }
 
 export interface UpdateTransactionStepDto {
+  party?: TransactionParty;
   status?: TransactionStepStatus;
   plannedAmount?: number;
   signingDate?: string;

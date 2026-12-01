@@ -33,6 +33,18 @@ const STATUS_LABELS: Record<string, string> = {
   CANCELLED: "Annulée",
 };
 
+const PARTY_LABELS: Record<string, string> = {
+  BUYER: "Acheteur",
+  SELLER: "Vendeur",
+  BOTH: "Les deux",
+};
+
+const PARTY_STYLES: Record<string, string> = {
+  BUYER: "bg-sky-50 text-sky-700 border-sky-200",
+  SELLER: "bg-violet-50 text-violet-700 border-violet-200",
+  BOTH: "bg-slate-50 text-slate-700 border-slate-200",
+};
+
 export function TransactionTimeline({ transactionId }: { transactionId: string }) {
   const [stepDialogOpen, setStepDialogOpen] = useState(false);
   const [editingStepType, setEditingStepType] = useState<string | undefined>(undefined);
@@ -103,16 +115,25 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
                     </h3>
                     {step ? (
                       <div className="mt-1 space-y-1">
-                        <span className="text-xs font-medium">
-                          {STATUS_LABELS[step.status] ?? step.status}
-                        </span>
+                        <div className="flex items-center justify-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                              PARTY_STYLES[step.party] ?? PARTY_STYLES.BOTH
+                            }`}
+                          >
+                            {PARTY_LABELS[step.party] ?? "Les deux"}
+                          </span>
+                          <span className="text-xs font-medium">
+                            {STATUS_LABELS[step.status] ?? step.status}
+                          </span>
+                        </div>
                         {step.paymentDate && (
-                          <span className="text-xs text-muted-foreground">
+                          <span className="block text-xs text-muted-foreground">
                             {new Date(step.paymentDate).toLocaleDateString("fr-FR")}
                           </span>
                         )}
                         {step.paidAmount != null && (
-                          <span className="text-xs font-mono text-muted-foreground">
+                          <span className="block text-xs font-mono text-muted-foreground">
                             {step.paidAmount.toLocaleString("fr-FR", {
                               style: "currency",
                               currency: "TND",
