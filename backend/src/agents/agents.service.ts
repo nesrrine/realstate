@@ -27,6 +27,7 @@ const AGENT_LIST_SELECT = {
   bio: true,
   agentType: true,
   canManageCash: true,
+  canManageOwners: true,
   user: {
     select: {
       id: true,
