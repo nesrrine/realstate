@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PropertiesFilters } from '@/components/properties/PropertiesFilters';
 import { PropertiesList } from '@/components/properties/PropertiesList';
+import { PublicPropertiesMap } from '@/components/properties/PublicPropertiesMap';
 import { AiSearchBar } from '@/components/ai/ai-search-bar';
 
 export const metadata: Metadata = {
@@ -58,6 +59,11 @@ export default function BiensPage() {
           <Suspense fallback={<ListSkeleton />}>
             <PropertiesList />
           </Suspense>
+        </div>
+
+        {/* Carte globale : tous les biens par zone */}
+        <div className="mt-12">
+          <PublicPropertiesMap />
         </div>
       </div>
     </section>

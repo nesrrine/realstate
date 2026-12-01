@@ -25,6 +25,8 @@ interface MultiPropertyMapProps {
   properties: Property[];
   height?: string;
   zoom?: number;
+  // Base des liens de détail (CRM par défaut, site public = "/biens").
+  linkBase?: string;
 }
 
 // Palette de couleurs par zone (ville / quartier).
@@ -72,6 +74,7 @@ export function MultiPropertyMap({
   properties,
   height = '500px',
   zoom = 12,
+  linkBase = '/crm/properties',
 }: MultiPropertyMapProps) {
   // Regroupe les biens par zone et attribue une couleur à chaque zone.
   const { zones, colorByZone } = useMemo(() => {
@@ -131,7 +134,7 @@ export function MultiPropertyMap({
               <Popup>
                 <div className="p-2 min-w-[220px]">
                   <Link
-                    href={`/crm/properties/${property.id}`}
+                    href={`${linkBase}/${property.id}`}
                     className="font-semibold text-primary hover:underline block mb-1"
                   >
                     {property.title}
