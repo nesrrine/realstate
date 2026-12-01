@@ -58,13 +58,12 @@ function zoneIcon(color: string): L.DivIcon {
 }
 
 // Décalage déterministe (approximatif) à partir de l'identifiant du bien.
-// Légèrement décalé pour ne pas révéler la position exacte, mais on reste
-// dans la bonne zone (±~150 m).
+// Rayon d'approximation ~1 km autour de la position réelle.
 function approxOffset(seed: string): [number, number] {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
-  const lat = ((Math.abs(h) % 1000) / 1000 - 0.5) * 0.003; // ±0.0015° (~±165 m)
-  const lng = ((Math.abs(h >> 10) % 1000) / 1000 - 0.5) * 0.003;
+  const lat = ((Math.abs(h) % 1000) / 1000 - 0.5) * 0.018; // ±0.009° (~±1 km)
+  const lng = ((Math.abs(h >> 10) % 1000) / 1000 - 0.5) * 0.018;
   return [lat, lng];
 }
 
