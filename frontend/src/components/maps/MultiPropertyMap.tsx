@@ -27,6 +27,8 @@ interface MultiPropertyMapProps {
   zoom?: number;
   // Base des liens de détail (CRM par défaut, site public = "/biens").
   linkBase?: string;
+  // Mode approximatif (site vitrine) : positions décalées, pas d'adresse exacte.
+  approximate?: boolean;
 }
 
 // Palette de couleurs par zone (ville / quartier).
@@ -55,17 +57,38 @@ function zoneIcon(color: string): L.DivIcon {
   });
 }
 
-function FitBoundsUpdater({ properties }: { properties: Property[] }) {
+// Décalage déterministe (approximatif) à partir de l'identifiant du bien.
+function approxOffset(seed: string): [number, number] {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  const lat = ((Math.abs(h) % 1000) / 1000 - 0.5) * 0.02; // ±0.01° (~±1 km)
+  const lng = ((Math.abs(h >> 10) % 1000) / 1000 - 0.5) * 0.02;
+  return [lat, lng];
+}
+
+function displayPosition(p: Property, approximate: boolean): [number, number] {
+  if (!approximate) return [p.latitude, p.longitude];
+  const [dLat, dLng] = approxOffset(p.id);
+  return [p.latitude + dLat, p.longitude + dLng];
+}
+
+function FitBoundsUpdater({
+  properties,
+  approximate,
+}: {
+  properties: Property[];
+  approximate: boolean;
+}) {
   const map = useMap();
 
   useEffect(() => {
     if (properties.length > 0) {
       const bounds = L.latLngBounds(
-        properties.map(p => [p.latitude, p.longitude] as [number, number])
+        properties.map(p => displayPosition(p, approximate))
       );
       map.fitBounds(bounds, { padding: [50, 50] });
     }
-  }, [map, properties]);
+  }, [map, properties, approximate]);
 
   return null;
 }
@@ -75,6 +98,7 @@ export function MultiPropertyMap({
   height = '500px',
   zoom = 12,
   linkBase = '/crm/properties',
+  approximate = false,
 }: MultiPropertyMapProps) {
   // Regroupe les biens par zone et attribue une couleur à chaque zone.
   const { zones, colorByZone } = useMemo(() => {
@@ -105,7 +129,7 @@ export function MultiPropertyMap({
   }
 
   const center: [number, number] = properties.length > 0
-    ? [properties[0].latitude, properties[0].longitude]
+    ? displayPosition(properties[0], approximate)
     : [48.8566, 2.3522]; // Paris par défaut
 
   return (
@@ -128,7 +152,7 @@ export function MultiPropertyMap({
           return (
             <Marker
               key={property.id}
-              position={[property.latitude, property.longitude]}
+              position={displayPosition(property, approximate)}
               icon={zoneIcon(color)}
             >
               <Popup>
@@ -142,15 +166,26 @@ export function MultiPropertyMap({
                   <p className="text-xs font-medium text-gray-500 mb-1">
                     Zone : {key}
                   </p>
-                  <p className="text-sm text-gray-600 mb-1">
-                    {property.address}, {property.city}
-                  </p>
+                  {!approximate && (
+                    <p className="text-sm text-gray-600 mb-1">
+                      {property.address}, {property.city}
+                    </p>
+                  )}
+                  {approximate && (
+                    <p className="text-xs text-gray-500 mb-1">
+                      Localisation approximative (zone)
+                    </p>
+                  )}
                   <p className="text-sm font-medium text-primary mb-3">
                     {formatPrice(Number(property.price))}
                     {property.transactionType === 'RENTAL' ? '/mois' : ''}
                   </p>
                   <a
-                    href={`https://www.google.com/maps?q=${property.latitude},${property.longitude}`}
+                    href={
+                      approximate
+                        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.city)}`
+                        : `https://www.google.com/maps?q=${property.latitude},${property.longitude}`
+                    }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center text-xs text-blue-600 hover:underline font-medium"
@@ -159,14 +194,14 @@ export function MultiPropertyMap({
                     <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path d="M10 0C6.134 0 3 3.134 3 7c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5c-1.381 0-2.5-1.119-2.5-2.5S8.619 4.5 10 4.5s2.5 1.119 2.5 2.5S11.381 9.5 10 9.5z"/>
                     </svg>
-                    Ouvrir dans Google Maps
+                    {approximate ? 'Voir la ville' : 'Ouvrir dans Google Maps'}
                   </a>
                 </div>
               </Popup>
             </Marker>
           );
         })}
-        <FitBoundsUpdater properties={properties} />
+        <FitBoundsUpdater properties={properties} approximate={approximate} />
       </MapContainer>
 
       {/* Légende des zones */}

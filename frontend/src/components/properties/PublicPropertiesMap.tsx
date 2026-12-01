@@ -86,6 +86,7 @@ export function PublicPropertiesMap() {
             properties={properties}
             height="520px"
             linkBase="/biens"
+            approximate
           />
         )}
       </div>
