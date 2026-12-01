@@ -175,6 +175,28 @@ export default function PropertyDetailsPage() {
     publishMutation.mutate(!property?.isPublished);
   };
 
+  const handleViewDocument = async (doc: PropertyDocument) => {
+    try {
+      const blob = await propertiesService.downloadDocument(propertyId, doc.id);
+      if (!blob || blob.size === 0) {
+        throw new Error("Le fichier est vide ou introuvable");
+      }
+      const url = window.URL.createObjectURL(blob);
+      // Ouvre le fichier dans un nouvel onglet (PDF/images s'affichent, sinon téléchargement)
+      const opened = window.open(url, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        toast.warning("Autorisez les fenêtres pop-up pour ouvrir le document");
+      }
+      // Libère l'URL après un délai (le temps que l'onglet charge le blob)
+      setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+    } catch (error) {
+      console.error("Erreur lors de l'ouverture:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Erreur inconnue";
+      toast.error(`Impossible d'ouvrir le document: ${errorMessage}`);
+    }
+  };
+
   const handleDownloadDocument = async (doc: PropertyDocument) => {
     try {
       const blob = await propertiesService.downloadDocument(propertyId, doc.id);
@@ -618,16 +640,27 @@ export default function PropertyDetailsPage() {
                                 </p>
                               </div>
                             </div>
-                            <Button
-                              variant="outline"
-                              size="icon"
-                              className="shrink-0"
-                              onClick={() => handleDownloadDocument(doc)}
-                              title="Télécharger le document"
-                              aria-label={`Télécharger ${doc.title}`}
-                            >
-                              <Download className="h-4 w-4" />
-                            </Button>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => handleViewDocument(doc)}
+                                title="Ouvrir le document"
+                                aria-label={`Ouvrir ${doc.title}`}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="shrink-0"
+                                onClick={() => handleDownloadDocument(doc)}
+                                title="Télécharger le document"
+                                aria-label={`Télécharger ${doc.title}`}
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </div>
                         ))}
                       </div>
