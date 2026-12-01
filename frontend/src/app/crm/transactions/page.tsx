@@ -16,6 +16,10 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useDebounce } from '@/hooks/use-debounce';
 import { getErrorMessage } from '@/lib/errors';
 import { queryKeys } from '@/lib/query-keys';
+import {
+  TRANSACTION_LABELS,
+  TRANSACTION_STATUS_LABELS,
+} from '@/lib/property-constants';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -163,18 +167,31 @@ export default function TransactionsPage() {
             ) : (
               <ul className="divide-y divide-border">
                 {rows.map((tx) => (
-                  <li
-                    key={tx.id}
-                    className="flex items-center justify-between gap-3 py-3 text-sm"
-                  >
-                    <span className="font-medium">
-                      {tx.property?.title ?? tx.propertyId}
-                    </span>
-                    <span className="text-muted-foreground">
-                      {tx.client
-                        ? `${tx.client.firstName} ${tx.client.lastName}`
-                        : tx.clientId}
-                    </span>
+                  <li key={tx.id} className="flex flex-col gap-1 py-3 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-medium">
+                        {tx.property?.title ?? tx.propertyId}
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {TRANSACTION_LABELS[tx.type]}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span>
+                        Client :{' '}
+                        {tx.client
+                          ? `${tx.client.firstName} ${tx.client.lastName}`
+                          : tx.clientId}
+                      </span>
+                      {tx.property?.city && <span>Bien : {tx.property.city}</span>}
+                      <span>Statut : {TRANSACTION_STATUS_LABELS[tx.status]}</span>
+                      {tx.date && (
+                        <span>
+                          Date :{' '}
+                          {new Date(tx.date).toLocaleDateString('fr-FR')}
+                        </span>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ul>
