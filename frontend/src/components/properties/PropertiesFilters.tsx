@@ -146,7 +146,7 @@ export function PropertiesFilters({
     if (`/biens?${currentUrl}` !== nextUrl) {
       router.replace(nextUrl, { scroll: false });
     }
-  }, [debouncedFilters, router]);
+  }, [debouncedFilters, router, currentUrl]);
 
   const priceActive = (filters.priceMin ?? 0) > 0 || (filters.priceMax ?? PRICE_MAX) < PRICE_MAX;
   const surfaceActive =
@@ -226,7 +226,20 @@ export function PropertiesFilters({
     });
 
   const triggerCls =
-    'h-11 rounded-xl border-slate-200 bg-white text-sm shadow-none focus:ring-2 focus:ring-blue-500/30';
+    'h-11 rounded-xl border-slate-200 bg-white text-sm shadow-none transition hover:border-blue-300 focus:ring-2 focus:ring-blue-500/40';
+
+  const TX_ACTIVE: Record<string, string> = {
+    SALE: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm',
+    RENTAL: 'bg-gradient-to-r from-teal-500 to-emerald-500 text-white shadow-sm',
+  };
+
+  const CHIP_STYLES: Record<string, string> = {
+    type: 'bg-blue-50 text-blue-700 ring-blue-100 hover:bg-blue-100',
+    city: 'bg-indigo-50 text-indigo-700 ring-indigo-100 hover:bg-indigo-100',
+    district: 'bg-violet-50 text-violet-700 ring-violet-100 hover:bg-violet-100',
+    price: 'bg-emerald-50 text-emerald-700 ring-emerald-100 hover:bg-emerald-100',
+    surface: 'bg-amber-50 text-amber-700 ring-amber-100 hover:bg-amber-100',
+  };
 
   return (
     <div className="space-y-3">
@@ -234,18 +247,20 @@ export function PropertiesFilters({
       <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-[minmax(220px,1.4fr)_auto_repeat(3,minmax(0,1fr))_auto]">
         {/* Recherche */}
         <div className="relative md:col-span-2 lg:col-span-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <span className="pointer-events-none absolute left-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-sm">
+            <Search className="h-4 w-4" />
+          </span>
           <Input
             placeholder="Ville, quartier, référence…"
             value={filters.search || ''}
             onChange={(e) => updateFilter('search', e.target.value || undefined)}
-            className="h-11 rounded-xl border-slate-200 pl-10 shadow-none focus-visible:ring-2 focus-visible:ring-blue-500/30"
+            className="h-11 rounded-xl border-slate-200 pl-12 shadow-none transition focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500/40"
           />
         </div>
 
         {/* Vente / Location */}
         <div
-          className="flex h-11 rounded-xl bg-slate-100 p-1 md:col-span-2 lg:col-span-1"
+          className="flex h-11 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 p-1 ring-1 ring-blue-100/70 md:col-span-2 lg:col-span-1"
           role="group"
           aria-label="Type d'opération"
         >
@@ -260,7 +275,7 @@ export function PropertiesFilters({
                 onClick={() => updateFilter('transactionType', active ? undefined : t.value)}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-4 text-sm font-medium transition ${
                   active
-                    ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200'
+                    ? TX_ACTIVE[t.value]
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -277,7 +292,9 @@ export function PropertiesFilters({
           onValueChange={(v) => updateFilter('type', v === ALL ? undefined : v)}
         >
           <SelectTrigger className={triggerCls}>
-            <LayoutGrid className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
+            <span className="mr-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+              <LayoutGrid className="h-3.5 w-3.5" />
+            </span>
             <SelectValue placeholder="Type de bien" />
           </SelectTrigger>
           <SelectContent>
@@ -293,7 +310,9 @@ export function PropertiesFilters({
         {/* Gouvernorat */}
         <Select value={filters.city ?? ALL} onValueChange={handleCityChange}>
           <SelectTrigger className={triggerCls}>
-            <MapPin className="mr-2 h-4 w-4 shrink-0 text-slate-400" />
+            <span className="mr-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
+              <MapPin className="h-3.5 w-3.5" />
+            </span>
             <SelectValue placeholder="Gouvernorat" />
           </SelectTrigger>
           <SelectContent>
@@ -313,6 +332,9 @@ export function PropertiesFilters({
           disabled={delegations.length === 0}
         >
           <SelectTrigger className={`${triggerCls} disabled:bg-slate-50`}>
+            <span className="mr-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-violet-50 text-violet-600">
+              <MapPin className="h-3.5 w-3.5" />
+            </span>
             <SelectValue
               placeholder={delegations.length === 0 ? 'Délégation' : 'Toutes les délégations'}
             />
@@ -333,12 +355,12 @@ export function PropertiesFilters({
           variant="outline"
           onClick={() => setShowMore((v) => !v)}
           aria-expanded={showMore}
-          className="h-11 rounded-xl border-slate-200 px-4 shadow-none md:col-span-2 lg:col-span-1"
+          className="h-11 rounded-xl border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 px-4 text-blue-700 shadow-none transition hover:border-blue-300 hover:from-blue-100 hover:to-indigo-100 md:col-span-2 lg:col-span-1"
         >
           <SlidersHorizontal className="mr-2 h-4 w-4" />
           Prix et surface
           {moreCount > 0 && (
-            <span className="ml-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white">
+            <span className="ml-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-1.5 text-xs font-semibold text-white">
               {moreCount}
             </span>
           )}
@@ -350,11 +372,11 @@ export function PropertiesFilters({
 
       {/* ── Panneau prix / surface ── */}
       {showMore && (
-        <div className="grid gap-6 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200 sm:grid-cols-2 sm:p-5">
+        <div className="grid gap-6 rounded-2xl bg-gradient-to-br from-blue-50/70 via-white to-indigo-50/70 p-4 ring-1 ring-blue-100 sm:grid-cols-2 sm:p-5">
           <div>
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-slate-900">Prix</span>
-              <span className="text-sm font-medium text-blue-700">
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-medium text-emerald-700 ring-1 ring-emerald-100">
                 {fmt(priceRange[0])} – {fmt(priceRange[1])} DT
               </span>
             </div>
@@ -375,7 +397,7 @@ export function PropertiesFilters({
           <div>
             <div className="flex items-baseline justify-between">
               <span className="text-sm font-semibold text-slate-900">Surface</span>
-              <span className="text-sm font-medium text-blue-700">
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-sm font-medium text-amber-700 ring-1 ring-amber-100">
                 {surfaceRange[0]} – {surfaceRange[1]} m²
               </span>
             </div>
@@ -404,7 +426,9 @@ export function PropertiesFilters({
               key={c.key}
               type="button"
               onClick={c.onRemove}
-              className="group inline-flex items-center gap-1.5 rounded-full bg-blue-50 py-1 pl-3 pr-2 text-sm font-medium text-blue-700 ring-1 ring-blue-100 transition hover:bg-blue-100"
+              className={`group inline-flex items-center gap-1.5 rounded-full py-1 pl-3 pr-2 text-sm font-medium ring-1 transition ${
+                CHIP_STYLES[c.key] ?? 'bg-slate-100 text-slate-700 ring-slate-200'
+              }`}
               aria-label={`Retirer le filtre ${c.label}`}
             >
               {c.label}
@@ -414,7 +438,7 @@ export function PropertiesFilters({
           <button
             type="button"
             onClick={handleReset}
-            className="ml-1 text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
+            className="ml-1 text-sm font-medium text-slate-600 underline-offset-4 hover:text-blue-700 hover:underline"
           >
             Tout effacer
           </button>
