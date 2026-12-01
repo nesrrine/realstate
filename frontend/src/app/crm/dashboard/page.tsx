@@ -244,11 +244,18 @@ export default function DashboardPage() {
   const types = sales?.propertiesByType ?? [];
   const maxType = Math.max(1, ...types.map((i) => i.count));
 
-  const fieldAgents = s.fieldAgents ?? [];
-  const officeAgents = s.officeAgents ?? [];
-  const maxAgentSales = Math.max(
+  // Score de performance = ventes + visites + clients (pris en compte pour le classement).
+  const agentScore = (a: AgentPerformanceRow) =>
+    a.sales + (a.visits?.total ?? 0) + (a.activeClients ?? 0);
+  const fieldAgents = [...(s.fieldAgents ?? [])].sort(
+    (a, b) => agentScore(b) - agentScore(a),
+  );
+  const officeAgents = [...(s.officeAgents ?? [])].sort(
+    (a, b) => agentScore(b) - agentScore(a),
+  );
+  const maxAgentScore = Math.max(
     1,
-    ...[...fieldAgents, ...officeAgents].map((a) => a.sales),
+    ...[...fieldAgents, ...officeAgents].map(agentScore),
   );
 
   return (
@@ -518,15 +525,16 @@ export default function DashboardPage() {
                                 </p>
                               </div>
                               <p className="text-xs text-muted-foreground">
-                                {a.properties?.total ?? 0} biens ({a.properties?.available ?? 0} dispo) · Comm.{' '}
-                                {formatDt(a.commissions)} DT
+                                {a.visits?.total ?? 0} visite{(a.visits?.total ?? 0) > 1 ? 's' : ''} ·{' '}
+                                {a.activeClients ?? 0} client{(a.activeClients ?? 0) > 1 ? 's' : ''} ·{' '}
+                                {a.properties?.total ?? 0} biens · Comm. {formatDt(a.commissions)} DT
                               </p>
                             </div>
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                             <div
                               className="h-full rounded-full bg-primary transition-all"
-                              style={{ width: `${Math.max(3, (a.sales / maxAgentSales) * 100)}%` }}
+                              style={{ width: `${Math.max(3, (agentScore(a) / maxAgentScore) * 100)}%` }}
                             />
                           </div>
                         </li>
