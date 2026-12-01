@@ -579,9 +579,6 @@ export class PropertiesService {
       select: { id: true, agentId: true, agent: { select: { userId: true } } },
     });
     if (!property) throw new NotFoundException(`Property ${propertyId} not found`);
-    if (user.role === Role.AGENT && property.agent.userId !== user.id) {
-      throw new ForbiddenException("You can only download documents from your own properties");
-    }
 
     const documents = await this.prisma.propertyDocument.findMany({
       where: { propertyId },
@@ -652,9 +649,6 @@ export class PropertiesService {
       },
     });
     if (!property) throw new NotFoundException(`Property ${propertyId} not found`);
-    if (user.role === Role.AGENT && property.agent.userId !== user.id) {
-      throw new ForbiddenException("You can only download images from your own properties");
-    }
     if (!property.images || property.images.length === 0) {
       throw new NotFoundException(`No images found for property ${propertyId}`);
     }
