@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PropertiesFilters } from '@/components/properties/PropertiesFilters';
 import { PropertiesList } from '@/components/properties/PropertiesList';
+import { PublicPropertiesMap } from '@/components/properties/PublicPropertiesMap';
 
 export const metadata: Metadata = {
   title: 'Appartements à vendre et louer - Le Portail Immobilier',
@@ -35,6 +36,10 @@ export default function AppartementsPage() {
               <PropertiesList defaultType="APARTMENT" />
             </Suspense>
           </main>
+        </div>
+
+        <div className="mt-12">
+          <PublicPropertiesMap />
         </div>
       </div>
     </div>
