@@ -40,6 +40,7 @@ import {
   Receipt,
   Globe,
   EyeOff,
+  Expand,
 } from "lucide-react";
 import { downloadBlob } from "@/utils/download";
 import { shareLink } from "@/lib/share";
@@ -51,6 +52,7 @@ import { getVisitsCount, TYPE_LABELS } from "@/lib/property-constants";
 import { formatPrice } from "@/lib/format";
 import { AiClientMatchesCard } from "@/components/ai/ai-matches-card";
 import { AiPriceEstimateCard } from "@/components/ai/ai-price-estimate-card";
+import { ImageLightbox } from "@/components/properties/image-lightbox";
 import {
   getSpecificDetails,
   specificDetailsTitle,
@@ -100,6 +102,7 @@ export default function PropertyDetailsPage() {
   const [isDownloading, setIsDownloading] = useState(false);
   const [isDownloadingDocs, setIsDownloadingDocs] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const qc = useQueryClient();
 
   const {
@@ -413,13 +416,16 @@ export default function PropertyDetailsPage() {
               {property.images && property.images.length > 0 ? (
                 <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                   {property.images.map((image: PropertyImage, index: number) => (
-                    <div
+                    <button
+                      type="button"
                       key={image.id}
-                      className={`relative overflow-hidden rounded-lg bg-muted ${
+                      onClick={() => setLightboxIndex(index)}
+                      className={`group relative overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                         index === 0
                           ? "col-span-2 aspect-video md:col-span-3"
                           : "aspect-[4/3]"
                       }`}
+                      aria-label={`Agrandir la photo ${index + 1}`}
                     >
                       <Image
                         src={image.url}
@@ -427,14 +433,17 @@ export default function PropertyDetailsPage() {
                         fill
                         sizes={index === 0 ? "100vw" : "33vw"}
                         priority={index === 0}
-                        className="object-cover"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       {image.isCover && (
                         <div className="absolute left-2 top-2">
                           <Badge>Photo principale</Badge>
                         </div>
                       )}
-                    </div>
+                      <span className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                        <Expand className="h-4 w-4" />
+                      </span>
+                    </button>
                   ))}
                 </div>
               ) : (
@@ -788,6 +797,18 @@ export default function PropertyDetailsPage() {
           <AiPriceEstimateCard propertyId={propertyId} isRental={isRental} />
         </aside>
       </div>
+
+      {property.images && property.images.length > 0 && (
+        <ImageLightbox
+          images={property.images.map((img, i) => ({
+            url: img.url,
+            alt: `${property.title} - ${i + 1}`,
+          }))}
+          index={lightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+          onIndexChange={setLightboxIndex}
+        />
+      )}
     </div>
   );
 }
