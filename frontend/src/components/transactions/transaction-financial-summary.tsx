@@ -53,10 +53,10 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
   // Le tableau financier porte sur la COMMISSION (revenu de l'agence), pas le prix de vente.
   const totalCommission = tx.commission ? Number(tx.commission.amount) : 0;
 
-  // Acomptes (ADVANCE) terminés : déjà encaissés sur la commission.
+  // Acomptes (ADVANCE) réellement encaissés (paidAmount), pas le montant prévu.
   const advancePaid = (steps?.data ?? [])
-    .filter((st) => st.stepType === "ADVANCE" && st.status === "COMPLETED")
-    .reduce((s, st) => s + Number(st.paidAmount ?? st.plannedAmount ?? 0), 0);
+    .filter((st) => st.stepType === "ADVANCE")
+    .reduce((s, st) => s + Number(st.paidAmount ?? 0), 0);
 
   // Reste de commission à encaisser après l'acompte.
   const remainingCommission = Math.max(0, totalCommission - advancePaid);
