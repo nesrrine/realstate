@@ -29,7 +29,6 @@ export function QuickOwnerForm({ open, onOpenChange, onSuccess }: QuickOwnerForm
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
-    email: '',
     phone: '',
   });
 
@@ -41,7 +40,7 @@ export function QuickOwnerForm({ open, onOpenChange, onSuccess }: QuickOwnerForm
       onSuccess?.(owner);
       onOpenChange(false);
       // Reset form
-      setFormData({ firstName: '', lastName: '', email: '', phone: '' });
+      setFormData({ firstName: '', lastName: '', phone: '' });
     },
     onError: (error) => {
       toast.error(getErrorMessage(error));
@@ -99,19 +98,6 @@ export function QuickOwnerForm({ open, onOpenChange, onSuccess }: QuickOwnerForm
                   required
                 />
               </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                placeholder="jean.dupont@example.com"
-              />
             </div>
 
             <div className="space-y-2">
