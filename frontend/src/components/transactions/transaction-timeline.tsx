@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Circle, CheckCircle2, CreditCard, FileSignature, Home, Loader2 } from "lucide-react";
+import { Clock, Circle, CheckCircle2, CreditCard, FileSignature, Home, Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { transactionStepsService } from "@/services/transaction-steps.service";
@@ -58,9 +58,17 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
       transactionStepsService.getAll({ transactionId, limit: 100 }),
   });
 
-  const orderedSteps = ["ADVANCE", "PROMISE", "FINAL_SALE"].map((type) =>
-    steps?.data.find((s) => s.stepType === type),
+  // Toutes les étapes, classées par date de création (plusieurs étapes par type autorisées).
+  const allSteps = [...(steps?.data ?? [])].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
   );
+
+  // Regroupement logique par partie concernée.
+  const groups: Array<{ key: string; label: string; items: typeof allSteps }> = [
+    { key: "BUYER", label: "Acheteur", items: allSteps.filter((s) => s.party === "BUYER") },
+    { key: "SELLER", label: "Vendeur", items: allSteps.filter((s) => s.party === "SELLER") },
+    { key: "BOTH", label: "Les deux parties", items: allSteps.filter((s) => s.party === "BOTH") },
+  ];
 
   if (isLoading) {
     return (
@@ -76,108 +84,134 @@ export function TransactionTimeline({ transactionId }: { transactionId: string }
   return (
     <>
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0">
           <CardTitle className="flex items-center gap-2">
             <Clock className="h-5 w-5" />
-          Étapes de la transaction
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="pt-4">
-        <div className="relative">
-          <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px bg-muted" />
-          <div className="flex flex-col md:flex-row gap-4 md:gap-8 px-4 md:px-0">
-            {orderedSteps.map((step, idx) => {
-              const isLast = idx === orderedSteps.length - 1;
-              const isCompleted = step?.status === "COMPLETED";
-              const isInProgress = step?.status === "IN_PROGRESS";
-              const StepIcon = step ? STEP_ICONS[step.stepType] : Circle;
+            Étapes de la transaction
+          </CardTitle>
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setEditingStepType(undefined);
+              setStepDialogOpen(true);
+            }}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Ajouter une étape
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-6 pt-4">
+          {allSteps.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Aucune étape créée pour l&apos;instant.
+            </p>
+          ) : (
+            groups
+              .filter((g) => g.items.length > 0)
+              .map((group) => (
+                <div key={group.key} className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {group.label}
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.items.map((step) => {
+                      const isCompleted = step.status === "COMPLETED";
+                      const isInProgress = step.status === "IN_PROGRESS";
+                      const StepIcon = STEP_ICONS[step.stepType] ?? Circle;
+                      return (
+                        <div
+                          key={step.id}
+                          className="flex flex-col gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/40"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                                  isCompleted
+                                    ? STEP_COLORS[step.stepType]
+                                    : isInProgress
+                                      ? "bg-primary/10 text-primary"
+                                      : "bg-muted text-muted-foreground"
+                                }`}
+                              >
+                                {isCompleted ? (
+                                  <CheckCircle2 className="h-5 w-5 text-white" />
+                                ) : (
+                                  <StepIcon className="h-4 w-4" />
+                                )}
+                              </span>
+                              <h3 className="text-sm font-semibold">
+                                {STEP_LABELS[step.stepType] ?? step.stepType}
+                              </h3>
+                            </div>
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                                PARTY_STYLES[step.party] ?? PARTY_STYLES.BOTH
+                              }`}
+                            >
+                              {PARTY_LABELS[step.party] ?? "Les deux"}
+                            </span>
+                          </div>
 
-              return (
-                <div key={step?.stepType ?? idx} className="relative z-10 flex flex-col items-center gap-2 md:w-1/3">
-                  {/* Étape cercle */}
-                  <div className="relative flex h-12 w-12 flex-col items-center justify-center rounded-full border-2 transition-colors duration-300">
-                    {isCompleted ? (
-                      <>
-                        <div className={`absolute flex h-full w-full items-center justify-center rounded-full ${STEP_COLORS[step.stepType]}`} />
-                        <CheckCircle2 className="relative h-6 w-6 text-white" />
-                      </>
-                    ) : (
-                      <>
-                        <div className={`flex h-full w-full items-center justify-center rounded-full border-2 ${isInProgress ? STEP_COLORS[step.stepType] : "border-muted"}`} />
-                        <StepIcon className={`relative h-5 w-5 ${isCompleted ? "text-white" : isInProgress ? "text-primary" : "text-muted-foreground"}`} />
-                      </>
-                    )}
-                  </div>
+                          <div className="space-y-1 text-xs">
+                            <span className="font-medium">
+                              {STATUS_LABELS[step.status] ?? step.status}
+                            </span>
+                            {step.paymentDate && (
+                              <span className="block text-muted-foreground">
+                                {new Date(step.paymentDate).toLocaleDateString("fr-FR")}
+                              </span>
+                            )}
+                            {step.plannedAmount != null && (
+                              <span className="block font-mono text-muted-foreground">
+                                Prévu : {step.plannedAmount.toLocaleString("fr-FR", {
+                                  style: "currency",
+                                  currency: "TND",
+                                  maximumFractionDigits: 0,
+                                })}{" "}
+                                DT
+                              </span>
+                            )}
+                            {step.paidAmount != null && (
+                              <span className="block font-mono text-muted-foreground">
+                                Versé : {step.paidAmount.toLocaleString("fr-FR", {
+                                  style: "currency",
+                                  currency: "TND",
+                                  maximumFractionDigits: 0,
+                                })}{" "}
+                                DT
+                              </span>
+                            )}
+                          </div>
 
-                  <div className="text-center w-full">
-                    <h3 className="text-sm font-semibold">
-                      {STEP_LABELS[step?.stepType ?? ""]}
-                    </h3>
-                    {step ? (
-                      <div className="mt-1 space-y-1">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
-                              PARTY_STYLES[step.party] ?? PARTY_STYLES.BOTH
-                            }`}
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={isCompleted ? "default" : "outline"}
+                            onClick={() => {
+                              setEditingStepType(step.stepType);
+                              setStepDialogOpen(true);
+                            }}
                           >
-                            {PARTY_LABELS[step.party] ?? "Les deux"}
-                          </span>
-                          <span className="text-xs font-medium">
-                            {STATUS_LABELS[step.status] ?? step.status}
-                          </span>
+                            Gérer
+                          </Button>
                         </div>
-                        {step.paymentDate && (
-                          <span className="block text-xs text-muted-foreground">
-                            {new Date(step.paymentDate).toLocaleDateString("fr-FR")}
-                          </span>
-                        )}
-                        {step.paidAmount != null && (
-                          <span className="block text-xs font-mono text-muted-foreground">
-                            {step.paidAmount.toLocaleString("fr-FR", {
-                              style: "currency",
-                              currency: "TND",
-                              maximumFractionDigits: 0,
-                            })} DT
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        Non créée
-                      </span>
-                    )}
+                      );
+                    })}
                   </div>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isCompleted ? "default" : "outline"}
-                    onClick={() => {
-                      setEditingStepType(step?.stepType);
-                      setStepDialogOpen(true);
-                    }}
-                  >
-                    {step ? "Gérer" : "Créer"}
-                  </Button>
-
-                  {!isLast && (
-                    <div className="absolute -top-1/2 left-1/2 -translate-y-full -translate-x-1/2 h-3 w-3 rounded-full bg-muted border-4 border-background" />
-                  )}
                 </div>
-              );
-            })}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+              ))
+          )}
+        </CardContent>
+      </Card>
 
-    <TransactionStepFormDialog
-      transactionId={transactionId}
-      open={stepDialogOpen}
-      onClose={() => setStepDialogOpen(false)}
-      stepType={editingStepType}
-    />
+      <TransactionStepFormDialog
+        transactionId={transactionId}
+        open={stepDialogOpen}
+        onClose={() => setStepDialogOpen(false)}
+        stepType={editingStepType}
+      />
     </>
   );
 }

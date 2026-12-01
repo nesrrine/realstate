@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
-  BadRequestException,
   Logger,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
@@ -85,18 +84,8 @@ export class TransactionStepService {
       }
     }
 
-    // Une seule étape par type par transaction (pour l'instant)
-    const existing = await this.prisma.transactionStep.findFirst({
-      where: {
-        transactionId: dto.transactionId,
-        stepType: dto.stepType,
-      },
-    });
-    if (existing) {
-      throw new BadRequestException(
-        `Étape ${dto.stepType} déjà existante pour cette transaction`,
-      );
-    }
+    // Plusieurs étapes d'un même type sont autorisées (ex. acomptes échelonnés,
+    // étapes acheteur et vendeur distinctes).
 
     const created = await this.prisma.transactionStep.create({
       data: {

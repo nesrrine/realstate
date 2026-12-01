@@ -12,6 +12,7 @@ import {
   transactionStepsService,
   type CreateTransactionStepDto,
 } from "@/services/transaction-steps.service";
+import { getErrorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -104,9 +105,7 @@ export function TransactionStepFormDialog({
       onClose();
     },
     onError: (err: unknown) => {
-      toast.error(
-        err instanceof Error ? err.message : "Erreur lors de la création",
-      );
+      toast.error(getErrorMessage(err));
     },
   });
 
