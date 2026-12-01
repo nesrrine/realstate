@@ -9,7 +9,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 /* À renseigner : la barre d'information ne s'affiche que si au moins un champ est rempli */
-const PHONE: string = ''; // ex. '+216 71 000 000'
+const PHONE: string = '22009309 / 22009305 '; // ex. '+216 71 000 000'
 const EMAIL: string = ''; // ex. 'contact@leportailimmobilier.tn'
 
 const NAV_LINKS = [
