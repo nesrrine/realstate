@@ -99,11 +99,19 @@ export function TransactionFinancialSummary({ transactionId }: { transactionId: 
       ? Math.min(100, (totalPlanned / totalCommission) * 100)
       : 0;
 
-  // Étapes ordonnées (date de création croissante) pour un reste CUMULATIF :
+  // Étapes ordonnées logiquement (Avance -> Promesse -> Vente définitive) pour un reste CUMULATIF :
   // reste à l'étape N = commission totale - somme des montants saisis jusqu'à N.
-  const orderedSteps = [...allSteps].sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-  );
+  const STEP_ORDER: Record<string, number> = {
+    ADVANCE: 0,
+    PROMISE: 1,
+    FINAL_SALE: 2,
+  };
+  const orderedSteps = [...allSteps].sort((a, b) => {
+    const byType =
+      (STEP_ORDER[a.stepType] ?? 9) - (STEP_ORDER[b.stepType] ?? 9);
+    if (byType !== 0) return byType;
+    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+  });
   let cumulative = 0;
   const rows = orderedSteps.map((st) => {
     cumulative += Number(st.plannedAmount ?? 0);
