@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -36,11 +37,12 @@ function initials(name: string) {
   return letters || '?';
 }
 
-export function PropertiesCards({ items, busyId, onTogglePublish, onDelete, canEdit = () => true }: Props) {
+function PropertiesCardsInner({ items, busyId, onTogglePublish, onDelete, canEdit = () => true }: Props) {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((p) => {
         const cover = p.images?.[0];
+        const imageCount = p._count?.images ?? p.images?.length ?? 0;
         const busy = busyId === p.id;
         const isRental = p.transactionType === 'RENTAL';
         const agentName = fullName(p.agent?.user);
@@ -150,10 +152,10 @@ export function PropertiesCards({ items, busyId, onTogglePublish, onDelete, canE
 
               {/* Compteurs bas droite */}
               <div className="absolute bottom-3 right-3 flex items-center gap-1.5 text-xs font-medium text-white">
-                {p.images?.length > 1 && (
+                {imageCount > 1 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 backdrop-blur">
                     <Camera className="h-3 w-3" />
-                    {p.images.length}
+                    {imageCount}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1 rounded-full bg-black/50 px-2 py-1 backdrop-blur">
@@ -227,3 +229,6 @@ export function PropertiesCards({ items, busyId, onTogglePublish, onDelete, canE
     </div>
   );
 }
+
+// React.memo : évite les re-renders inutiles lorsque les props ne changent pas.
+export const PropertiesCards = React.memo(PropertiesCardsInner);

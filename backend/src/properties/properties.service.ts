@@ -103,6 +103,40 @@ const PUBLIC_PROPERTY_SELECT = {
   ...PUBLIC_FIELDS,
   agent: { select: { id: true, user: { select: { firstName: true, lastName: true } } } },
 };
+
+// Sélection allégée pour la LISTE (findAll) : on ne charge que la photo de
+// couverture (1 image) + le nombre d'images/visites, jamais les documents.
+// Évite de télécharger toutes les photos de chaque bien à chaque page.
+const {
+  documents: _listDocs,
+  images: _listImages,
+  _count: _listCount,
+  ...PROPERTY_LIST_FIELDS
+} = PROPERTY_SELECT;
+const PROPERTY_LIST_SELECT = {
+  ...PROPERTY_LIST_FIELDS,
+  images: {
+    select: { id: true, url: true, altText: true, isCover: true, order: true },
+    orderBy: [{ isCover: "desc" as const }, { order: "asc" as const }],
+    take: 1,
+  },
+  _count: {
+    select: {
+      images: true,
+      visitProperties: { where: { visit: { status: { notIn: ["CANCELLED", "NO_SHOW"] as VisitStatus[] } } } },
+    },
+  },
+};
+const {
+  owner: _listOwner,
+  _count: _listPubCount,
+  agent: _listPubAgent,
+  ...PUBLIC_LIST_FIELDS
+} = PROPERTY_LIST_SELECT;
+const PUBLIC_PROPERTY_LIST_SELECT = {
+  ...PUBLIC_LIST_FIELDS,
+  agent: { select: { id: true, user: { select: { firstName: true, lastName: true } } } },
+};
 const isPublicRequest = (user: any) => user?.role === "PUBLIC";
 
 // Les variables de catch sont de type `unknown` (strict) : on extrait message/stack en sécurité
@@ -223,7 +257,7 @@ export class PropertiesService {
       this.prisma.property.count({ where }),
       this.prisma.property.findMany({
         where,
-        select: isPublicRequest(user) ? PUBLIC_PROPERTY_SELECT : PROPERTY_SELECT,
+        select: isPublicRequest(user) ? PUBLIC_PROPERTY_LIST_SELECT : PROPERTY_LIST_SELECT,
         orderBy: { [sortBy]: sortOrder },
         skip,
         take: limit,

@@ -191,6 +191,7 @@ model Property {
   @@index([status])
   @@index([type])
   @@index([city])
+  @@index([district])
   @@index([agentId])
   @@index([ownerId])
   @@index([transactionType])

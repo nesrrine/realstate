@@ -133,6 +133,8 @@ export interface Property {
   _count?: {
     /** Visites du bien (hors annulées et absences) */
     visitProperties: number;
+    /** Nombre total d'images (liste allégée) */
+    images?: number;
   };
 }
 
