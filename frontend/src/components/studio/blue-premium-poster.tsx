@@ -28,7 +28,7 @@ interface InfoBlock {
 }
 
 const BluePremiumPoster: React.FC<BluePremiumPosterProps> = ({
-  title, // eslint-disable-line @typescript-eslint/no-unused-vars
+  title,
   bannerText = 'À VENDRE',
   propertyType = 'TERRAIN',
   template = 'BLUE_PREMIUM',
@@ -113,6 +113,15 @@ const BluePremiumPoster: React.FC<BluePremiumPosterProps> = ({
           {String(propertyType).toUpperCase()}
         </div>
       </div>
+
+      {/* Titre du bien (centre, sous les bandeaux) */}
+      {title && (
+        <div className="absolute top-[380px] left-8 right-8 z-10 text-center">
+          <h2 className="text-4xl font-extrabold text-white leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+            {title}
+          </h2>
+        </div>
+      )}
 
       {/* Blocs d'informations superposés (bas de la photo) */}
       {blocks.length > 0 && (
