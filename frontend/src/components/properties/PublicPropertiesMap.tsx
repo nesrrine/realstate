@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import { Map as MapIcon } from 'lucide-react';
@@ -26,10 +26,36 @@ const MultiPropertyMapDynamic = dynamic(
 );
 
 export function PublicPropertiesMap() {
+  // La carte (Leaflet + 100 biens) n'est montée et chargée que lorsqu'elle
+  // approche du viewport : allège le chargement initial de la page /biens.
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || visible) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
   const { data, isLoading } = useQuery({
     queryKey: ['public', 'properties', 'map'],
     queryFn: () => publicService.getProperties({ page: 1, limit: 100 }),
     staleTime: 5 * 60_000,
+    enabled: visible,
   });
 
   const properties = useMemo(
@@ -87,8 +113,18 @@ export function PublicPropertiesMap() {
           )}
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-slate-200">
-          {isLoading ? (
+        <div
+          ref={containerRef}
+          className="mt-6 overflow-hidden rounded-2xl ring-1 ring-slate-200"
+        >
+          {!visible ? (
+            <div
+              className="flex items-center justify-center bg-muted text-sm text-muted-foreground"
+              style={{ height: '560px' }}
+            >
+              La carte se charge quand vous arrivez ici…
+            </div>
+          ) : isLoading ? (
             <div
               className="flex items-center justify-center bg-muted"
               style={{ height: '560px' }}
