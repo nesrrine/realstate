@@ -30,9 +30,9 @@ export class CreateClientDto {
   @IsOptional() @IsString()
   whatsapp?: string;
 
-  @ApiProperty({ example: "1234567890123", description: "CNI ou numéro de passeport" })
-  @IsString() @IsNotEmpty()
-  cinOrPassport: string;
+  @ApiPropertyOptional({ example: "1234567890123", description: "CNI ou numéro de passeport" })
+  @IsOptional() @IsString()
+  cinOrPassport?: string;
 
   @ApiProperty({ example: "marie@example.com" })
   @IsOptional() @IsEmail()
@@ -59,9 +59,9 @@ export class CreateClientDto {
   @IsOptional() @IsString()
   zipCode?: string;
 
-  @ApiProperty({ example: "10 avenue des Champs-Élysées, 75008 Paris", description: "Adresse professionnelle" })
-  @IsString() @IsNotEmpty()
-  professionalAddress: string;
+  @ApiPropertyOptional({ example: "10 avenue des Champs-Élysées, 75008 Paris", description: "Adresse professionnelle" })
+  @IsOptional() @IsString()
+  professionalAddress?: string;
 
   // ── Search criteria ───────────────────────────────────────────
   @ApiPropertyOptional({ example: 200000, description: "Budget min (DT)" })

@@ -101,8 +101,8 @@ const newClientSchema = z.object({
   lastName: z.string().min(2, "Minimum 2 caractères"),
   phone: z.string().min(8, "Numéro de téléphone requis"),
   email: z.string().email("Email invalide").optional().or(z.literal("")),
-  cinOrPassport: z.string().min(1, "CNI ou passeport requis"),
-  professionalAddress: z.string().min(1, "Adresse professionnelle requise"),
+  cinOrPassport: z.string().optional(),
+  professionalAddress: z.string().optional(),
   status: z.enum(["PROSPECT", "CLIENT"]).optional(),
 });
 
