@@ -289,6 +289,8 @@ function StudioAnnonceContent() {
     surface: selected.surface,
     price: selected.price,
     pricePerSqm: selected.pricePerSqm ?? undefined,
+    bedrooms: selected.bedrooms ?? undefined,
+    rooms: selected.rooms ?? undefined,
     phone: (editPhone || selected.agent?.user?.phone) ?? undefined,
     slogan: editSlogan,
     imageUrl: selected.images?.[imageIndex]?.url,
