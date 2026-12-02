@@ -3,17 +3,32 @@ import { Suspense } from 'react';
 import { PropertiesFilters } from '@/components/properties/PropertiesFilters';
 import { PropertiesList } from '@/components/properties/PropertiesList';
 import { PublicPropertiesMap } from '@/components/properties/PublicPropertiesMap';
+import { AiSearchBar } from '@/components/ai/ai-search-bar';
 
 export const metadata: Metadata = {
   title: 'Biens à vendre - Le Portail Immobilier',
   description: 'Découvrez nos biens immobiliers à vendre : appartements, villas, maisons, terrains et locaux commerciaux.',
 };
 
+function FiltersSkeleton() {
+  return <div className="h-24 animate-pulse rounded-2xl bg-slate-100" aria-hidden />;
+}
+
+function ListSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-slate-100" />
+      ))}
+    </div>
+  );
+}
+
 export default function VentePage() {
   return (
-    <div className="py-8 sm:py-12">
+    <section className="py-16 sm:py-20">
       <div className="container mx-auto px-4 sm:px-6">
-        <div className="mb-8">
+        <header>
           <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
             Vente
           </span>
@@ -23,25 +38,25 @@ export default function VentePage() {
           <p className="mt-2 text-slate-600">
             Découvrez notre sélection de biens immobiliers à la vente.
           </p>
+        </header>
+
+        <div className="mt-8 space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 sm:p-6">
+          <AiSearchBar />
+          <Suspense fallback={<FiltersSkeleton />}>
+            <PropertiesFilters defaultTransactionType="SALE" />
+          </Suspense>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
-          <aside className="lg:col-span-1">
-            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-slate-100" />}>
-              <PropertiesFilters defaultTransactionType="SALE" />
-            </Suspense>
-          </aside>
-          <main className="lg:col-span-3">
-            <Suspense fallback={<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-2xl bg-slate-100" />)}</div>}>
-              <PropertiesList defaultTransactionType="SALE" />
-            </Suspense>
-          </main>
+        <div className="mt-10">
+          <Suspense fallback={<ListSkeleton />}>
+            <PropertiesList defaultTransactionType="SALE" />
+          </Suspense>
         </div>
 
         <div className="mt-12">
           <PublicPropertiesMap />
         </div>
       </div>
-    </div>
+    </section>
   );
 }
