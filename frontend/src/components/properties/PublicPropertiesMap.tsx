@@ -53,8 +53,8 @@ export function PublicPropertiesMap() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['public', 'properties', 'map'],
-    queryFn: () => publicService.getProperties({ page: 1, limit: 100 }),
-    staleTime: 5 * 60_000,
+    queryFn: () => publicService.getProperties({ page: 1, limit: 50 }),
+    staleTime: 10 * 60_000,
     enabled: visible,
   });
 

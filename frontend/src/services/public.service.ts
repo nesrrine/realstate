@@ -239,9 +239,6 @@ export const publicService = {
       '/public/properties',
       {
         params,
-        headers: {
-          'Cache-Control': 'no-cache',
-        },
       }
     );
 

@@ -214,7 +214,7 @@ export function PropertiesList({
     queryFn: () => getProperties(filters),
     placeholderData: keepPreviousData,
     staleTime: 60_000,
-    gcTime: 5 * 60_000,
+    gcTime: 10 * 60_000,
   });
 
   const refreshProperties = () => {
