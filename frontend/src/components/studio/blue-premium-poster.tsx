@@ -96,42 +96,42 @@ const BluePremiumPoster: React.FC<BluePremiumPosterProps> = ({
       <div className="absolute inset-x-0 bottom-0 h-[560px] bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
 
       {/* Logo agence (haut) */}
-      <div className="absolute top-0 left-0 right-0 flex flex-col items-center justify-start px-8 pt-6 z-10">
+      <div className="absolute top-0 left-0 right-0 flex flex-col items-center justify-start px-8 pt-8 z-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={logoUrl} alt={agencyName} className="h-20 object-contain drop-shadow" />
+        <img src={logoUrl} alt={agencyName} className="h-32 object-contain drop-shadow" />
       </div>
 
-      {/* Bandeaux titre + type (haut gauche) */}
-      <div className="absolute top-[120px] left-6 flex flex-col items-start gap-2 z-10">
+      {/* Bandeaux titre + type (haut centre) */}
+      <div className="absolute top-[190px] left-0 right-0 flex flex-col items-center gap-3 z-10">
         <div
-          className="text-white text-5xl font-extrabold px-7 py-2 -rotate-2 shadow-lg rounded-md"
+          className="text-white text-6xl font-extrabold px-10 py-3 -rotate-2 shadow-lg rounded-md text-center"
           style={{ backgroundColor: accent }}
         >
           {bannerText}
         </div>
-        <div className="bg-white text-[#062653] text-4xl font-extrabold px-7 py-2 -rotate-2 shadow-lg rounded-md border-2 border-[#062653]">
+        <div className="bg-white text-[#062653] text-5xl font-extrabold px-10 py-3 -rotate-2 shadow-lg rounded-md border-2 border-[#062653] text-center">
           {String(propertyType).toUpperCase()}
         </div>
       </div>
 
       {/* Blocs d'informations superposés (bas de la photo) */}
       {blocks.length > 0 && (
-        <div className="absolute left-6 right-6 bottom-[150px] z-10 flex flex-wrap gap-3">
+        <div className="absolute left-6 right-6 bottom-[160px] z-10 flex flex-wrap justify-center gap-3">
           {blocks.map((b) => (
             <div
               key={b.label}
-              className="flex items-center gap-3 rounded-2xl bg-white/15 backdrop-blur-md px-4 py-3 ring-1 ring-white/25 shadow-lg"
+              className="flex items-center gap-3 rounded-2xl bg-white/20 backdrop-blur-md px-5 py-3 ring-1 ring-white/30 shadow-lg"
             >
-              <span className="text-2xl leading-none">{b.icon}</span>
+              <span className="text-3xl leading-none">{b.icon}</span>
               <div className="leading-tight">
-                <div className="text-[11px] uppercase tracking-wide text-white/70">{b.label}</div>
-                <div className="text-xl font-bold text-white">{b.value}</div>
+                <div className="text-xs uppercase tracking-wide text-white/80">{b.label}</div>
+                <div className="text-2xl font-bold text-white">{b.value}</div>
               </div>
             </div>
           ))}
           {pricePerSqm !== undefined && pricePerSqm !== null && pricePerSqm !== '' && (
-            <div className="flex items-center rounded-2xl bg-white/10 backdrop-blur-md px-4 py-3 ring-1 ring-white/20">
-              <span className="text-sm font-medium text-white/90">{pricePerSqm} DT/m²</span>
+            <div className="flex items-center rounded-2xl bg-white/15 backdrop-blur-md px-5 py-3 ring-1 ring-white/25">
+              <span className="text-base font-semibold text-white/90">{pricePerSqm} DT/m²</span>
             </div>
           )}
         </div>
@@ -139,22 +139,22 @@ const BluePremiumPoster: React.FC<BluePremiumPosterProps> = ({
 
       {/* Bande inférieure : localisation / slogan */}
       <div
-        className="absolute bottom-0 left-0 right-0 h-[120px] flex items-center justify-between px-8 z-10"
+        className="absolute bottom-0 left-0 right-0 h-[130px] flex flex-col items-center justify-center px-8 z-10 text-center"
         style={{ backgroundColor: accent }}
       >
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="text-2xl">📍</span>
+        <div className="flex items-center justify-center gap-3 min-w-0">
+          <span className="text-3xl">📍</span>
           <div className="min-w-0">
             {location && (
-              <div className="text-2xl font-bold truncate">{location}</div>
+              <div className="text-3xl font-bold truncate">{location}</div>
             )}
             {locationSub && (
-              <div className="text-sm text-white/80 truncate">{locationSub}</div>
+              <div className="text-base text-white/85 truncate">{locationSub}</div>
             )}
           </div>
         </div>
         {slogan && (
-          <div className="hidden sm:block text-lg font-semibold text-white/90 truncate max-w-[45%] text-right">
+          <div className="text-lg font-semibold text-white/90 truncate max-w-[90%]">
             {slogan}
           </div>
         )}
